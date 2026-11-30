@@ -460,19 +460,25 @@ ul, ol { padding: 0; list-style: none; }
   .ad-top { display: none; }
   .ad-mobile-top { display: flex; width: 300px; height: 250px; margin: 16px auto 24px; border-radius: var(--r); }
 
-  .header-row { padding-top: 16px; padding-bottom: 12px; }
-  .header .socials, .header-buttons, .themes, .header-icons .cabinet { display: none; }
-  .header-icons { gap: 12px; }
-  .header-mobile-buttons { display: flex; gap: 10px; padding-bottom: 16px; }
-  .header-mobile-buttons .btn { flex: 1; }
+  /* шапка телефона (30.11, v9): компактная (лого 28, кнопки 32 по ширине текста) и не закреплена —
+     уезжает при прокрутке. В ней лого и личный кабинет; меню и поиск живут в таб-баре. */
+  .header { position: relative; }
+  .header-row { padding-top: 12px; padding-bottom: 8px; }
+  .header .logo svg { height: 28px; }
+  .header .socials, .header-buttons, .themes, .header-icons .search, .header .burger { display: none; }
+  .header-icons { gap: 8px; }
+  .header-mobile-buttons { display: flex; gap: 8px; padding-bottom: 12px; }
+  .header-mobile-buttons .btn, .menu-mobile-buttons .btn { padding: 6px 12px; gap: 6px; font-size: 14px; line-height: 20px; }
+  .header-mobile-buttons .btn svg, .menu-mobile-buttons .btn svg { width: 18px; height: 18px; }
   .header-tail { display: none !important; }
   .menu-open .header-line { display: block; }
   .menu-open .header-mobile-buttons { display: none; }
 
-  .menu { bottom: 65px; max-height: none !important; }
+  /* меню открывается из таб-бара: панель на весь экран над таб-баром, шапка под ней не нужна */
+  .menu { top: 0 !important; bottom: 65px; max-height: none !important; }
   .menu-open .catfish { display: none !important; }
   .menu-grid { display: none; }
-  .menu-mobile { display: flex; flex-direction: column; gap: 20px; padding: 4px 20px 32px; }
+  .menu-mobile { display: flex; flex-direction: column; gap: 20px; padding: 20px 20px 32px; }
   .menu-mobile .field { background: var(--white); }
   .acc { border-top: 1px solid var(--divider); }
   .acc details, .acc > a { border-bottom: 1px solid var(--divider); display: block; }
@@ -483,8 +489,7 @@ ul, ol { padding: 0; list-style: none; }
   .acc .menu-list { padding-bottom: 18px; }
   .acc .menu-list.two { grid-template-rows: repeat(5, auto); }
   .menu-mobile .menu-list.products { gap: 10px; }
-  .menu-mobile-buttons { display: flex; gap: 10px; }
-  .menu-mobile-buttons .btn { flex: 1; }
+  .menu-mobile-buttons { display: flex; gap: 8px; }
   .menu-mobile .socials { justify-content: center; gap: 16px; }
   .menu-mobile .socials svg { width: 30px; height: 30px; }
 
@@ -561,6 +566,7 @@ ul, ol { padding: 0; list-style: none; }
   .notfound .btn.light { align-self: stretch; }
 
   .a-first { display: flex; flex-direction: column-reverse; gap: 20px; padding: 24px 0 40px; }
+  .wrap.a-first { padding-left: var(--side); padding-right: var(--side); }
   .a-cover { margin: 0 -20px; }
   .a-cover img { border-radius: 0; aspect-ratio: 1 / 1; }
   .a-cover figcaption { padding: 0 20px; }
@@ -610,9 +616,9 @@ ul, ol { padding: 0; list-style: none; }
   .footer-soc { padding-bottom: 40px; }
 
   .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: 65px; padding: 9px 4px 8px; background: var(--bg); border-top: 1px solid var(--divider); }
-  .tabbar a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 500; font-size: 12px; line-height: 16px; color: var(--ink); transition: color .15s; }
-  .tabbar a svg { width: 26px; height: 26px; }
-  .tabbar a[aria-current], .tabbar a:active { color: var(--lilac-deep); }
+  .tabbar a, .tabbar .burger { display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 500; font-size: 12px; line-height: 16px; color: var(--ink); transition: color .15s; }
+  .tabbar a svg, .tabbar .burger svg { width: 26px; height: 26px; }
+  .tabbar a[aria-current], .tabbar a:active, .tabbar .burger:active, .menu-open .tabbar .burger { color: var(--lilac-deep); }
   .tabbar a .bold { display: none; }
   .tabbar a[aria-current] .bold { display: block; }
   .tabbar a[aria-current] .line { display: none; }

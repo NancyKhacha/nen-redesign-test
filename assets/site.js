@@ -4,7 +4,8 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   // ---- меню
-  const header = $('#header'), menu = $('#menu'), burger = $('.burger');
+  // бургер два: в шапке (десктоп) и в таб-баре (телефон)
+  const header = $('#header'), menu = $('#menu'), burgers = $$('.burger');
   const placeMenu = () => {
     const bottom = header.getBoundingClientRect().bottom;
     menu.style.top = bottom + 'px';
@@ -13,11 +14,13 @@
   const setMenu = (open) => {
     document.body.classList.toggle('menu-open', open);
     document.body.classList.toggle('locked', open);
-    burger.setAttribute('aria-expanded', open);
-    burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Меню');
+    burgers.forEach(b => {
+      b.setAttribute('aria-expanded', open);
+      b.setAttribute('aria-label', open ? 'Закрыть меню' : 'Меню');
+    });
     if (open) placeMenu();
   };
-  burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  burgers.forEach(b => b.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open'))));
   $$('[data-close-menu]').forEach(el => el.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
   window.addEventListener('resize', () => { if (document.body.classList.contains('menu-open')) placeMenu(); });

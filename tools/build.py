@@ -103,7 +103,7 @@ def header(active=''):
         <a class="btn pink" href="#" data-stub>Спецпроект с брендом</a>
       </div>
       <div class="header-icons">
-        <a class="icon-btn" href="poisk.html" aria-label="Поиск">{ICON['search']}</a>
+        <a class="icon-btn search" href="poisk.html" aria-label="Поиск">{ICON['search']}</a>
         <a class="icon-btn cabinet" href="#" data-stub aria-label="Личный кабинет">{ICON['user']}</a>
         <button class="icon-btn burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu">{ICON['burger']}{ICON['close']}</button>
       </div>
@@ -176,9 +176,12 @@ def footer(tab=''):
             href = FOOT_URL.get(l, 'tema.html')
             lis += f'<li><a href="{href}"{EXT if href.startswith("http") else ""}>{l}</a></li>'
         cols += f'<div><span class="caps">{title}</span><ul>{lis}</ul></div>'
-    tabs = [('index.html', 'Главная', ICON['home'] + ICON['home_bold'], 'home'), (SCHOOL, 'Школа', ICON['school'], 'school'), ('proekty.html', 'Игры', ICON['game'], 'games'),
-            (APP, 'Приложение', ICON['widget'], 'app'), ('#', 'Кабинет', ICON['user'], 'cab')]
-    tb = ''.join(f'<a href="{h}"{" data-stub" if h == "#" else EXT if h.startswith("http") else ""}{" aria-current=\"page\"" if k == tab else ""}>{ic}{n}</a>' for h, n, ic, k in tabs)
+    # таб-бар телефона (30.11, v9): меню вместо главной (на главную ведет лого), поиск вместо кабинета (кабинет ушел в шапку)
+    tabs = [(SCHOOL, 'Школа', ICON['school'], 'school'), ('proekty.html', 'Игры', ICON['game'], 'games'),
+            (APP, 'Приложение', ICON['widget'], 'app'), ('poisk.html', 'Поиск', ICON['search'], 'search')]
+    tb = '<button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu">' + ICON['burger'] + ICON['close'] + 'Меню</button>'
+    cur = ' aria-current="page"'  # вне f-строки: обратный слеш внутри нее не работает в Python 3.9 на лаптопе
+    tb += ''.join(f'<a href="{h}"{" data-stub" if h == "#" else EXT if h.startswith("http") else ""}{cur if k == tab else ""}>{ic}{n}</a>' for h, n, ic, k in tabs)
     return f'''
 <footer class="footer">
   <div class="wrap">
@@ -423,7 +426,7 @@ def build_search():
 <div class="nothing" id="nothing" hidden><img src="assets/img/mama-confused.png" alt=""><h2>Ничего не нашлось</h2><p>Проверьте, нет ли опечатки, или попробуйте другое слово. А можно зайти через темы:</p><div class="nothing-themes">{themes}</div></div>
 </div>
 <script>window.SEARCH_INDEX = {json.dumps(idx, ensure_ascii=False)};</script>'''
-    page('poisk.html', 'Поиск', body)
+    page('poisk.html', 'Поиск', body, tab='search')
 
 
 def build_404():

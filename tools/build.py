@@ -1,0 +1,571 @@
+#!/usr/bin/env python3
+"""Собирает тестовый сайт редизайна НЭН из data/site.json.
+
+Запуск: python3 tools/build.py
+Страницы пишутся в корень папки сайта.
+"""
+import html, json, os, re
+from bs4 import BeautifulSoup
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = json.load(open(os.path.join(ROOT, 'data', 'site.json'), encoding='utf-8'))
+E = html.escape
+
+THEMES = ['Беременность', 'Роды', 'Малыши', 'Дети и школа', 'Подростки', 'Психология', 'Отношения', 'Тело и секс', 'Истории', 'Книги и кино', 'Тесты']
+AGES = ['0–6 мес', '7–12 мес', '1–2 года', '2–3 года', '3–6 лет', '7–10 лет', 'Подростки']
+PRODUCTS = ['Школа', 'Приложение', 'Клуб']
+PROJECTS_MENU = ['Подкаст «Не для детей!»', 'Генератор имен', 'Помоги маме', 'Игра для родителей', 'Нытошная', 'Раскраски', 'Хватит бить детей']
+MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
+
+# ---------- иконки ----------
+def svg(body, vb='0 0 24 24', cls='icon'):
+    return f'<svg class="{cls}" viewBox="{vb}" fill="none" aria-hidden="true">{body}</svg>'
+
+S = 'stroke="currentColor" stroke-width="1.5"'
+SR = S + ' stroke-linecap="round" stroke-linejoin="round"'
+ICON = {
+    'search': svg(f'<circle cx="11.5" cy="11.5" r="9.5" {S}/><path d="M18.5 18.5L22 22" {SR}/>'),
+    'burger': svg(f'<path d="M20 7H4M20 12H4M20 17H4" {SR}/>', cls='icon i-burger'),
+    'close': svg(f'<path d="M6 6L18 18M18 6L6 18" {SR}/>', cls='icon i-close'),
+    'user': svg(f'<circle cx="12" cy="9" r="3" {S}/><circle cx="12" cy="12" r="10" {S}/><path d="M17.96 20C17.81 17.1 16.92 15 11.99 15C7.07 15 6.18 17.1 6.03 20" {SR}/>'),
+    'school': svg(f'<path d="M3.09 10.36L9.78 13.5C11.2 14.16 12.79 14.16 14.21 13.5L20.9 10.36C22.36 9.68 22.36 7.31 20.9 6.63L14.21 3.49C12.79 2.83 11.2 2.83 9.78 3.49L3.09 6.63C1.63 7.31 1.63 9.68 3.09 10.36Z" {S}/><path d="M2 8.5V14" {SR}/><path d="M19 11.5V16.62C19 17.63 18.49 18.57 17.61 19.06C16.14 19.87 13.79 21 12 21C10.2 21 7.85 19.87 6.38 19.06C5.5 18.57 5 17.63 5 16.62V11.5" {SR}/>'),
+    'home': svg(f'<path d="M7.88 3.86L5.88 5.1C3.98 6.28 3.03 6.87 2.51 7.82C2 8.77 2 9.91 2 12.2V13.72C2 17.62 2 19.57 3.17 20.78C4.34 22 6.22 22 10 22H14C17.77 22 19.65 22 20.82 20.78C22 19.57 22 17.62 22 13.72V12.2C22 9.91 22 8.77 21.48 7.82C20.96 6.87 20.01 6.28 18.11 5.1L16.11 3.86C14.11 2.62 13.1 2 12 2C10.89 2 9.88 2.62 7.88 3.86Z" {S}/><path d="M9 16C9.85 16.63 10.88 17 12 17C13.11 17 14.14 16.63 15 16" {SR}/>', cls='icon line'),
+    'home_bold': svg('<path fill-rule="evenodd" clip-rule="evenodd" d="M2.51 7.82C2 8.77 2 9.91 2 12.2V13.72C2 17.62 2 19.57 3.17 20.78C4.34 22 6.22 22 10 22H14C17.77 22 19.65 22 20.82 20.78C22 19.57 22 17.62 22 13.72V12.2C22 9.91 22 8.77 21.48 7.82C20.96 6.87 20.01 6.28 18.11 5.1L16.11 3.86C14.11 2.62 13.1 2 12 2C10.89 2 9.88 2.62 7.88 3.86L5.88 5.1C3.98 6.28 3.03 6.87 2.51 7.82ZM9.44 15.39C9.11 15.15 8.64 15.22 8.39 15.55C8.15 15.88 8.22 16.35 8.55 16.6C9.52 17.32 10.71 17.75 12 17.75C13.28 17.75 14.47 17.32 15.44 16.6C15.77 16.35 15.84 15.88 15.6 15.55C15.35 15.22 14.88 15.15 14.55 15.39C13.82 15.93 12.94 16.25 12 16.25C11.05 16.25 10.17 15.93 9.44 15.39Z" fill="currentColor"/>', cls='icon bold'),
+    'game': svg(f'<path d="M10.66 5.13L10.16 4.77C9.44 4.27 8.59 4 7.71 4H7.1C6.69 4 6.29 4.02 5.9 4.16C3.52 5 1.88 8.09 2 15.1C2.02 16.51 2.36 18.07 3.63 18.68C4.03 18.87 4.49 19 5.02 19C5.66 19 6.16 18.81 6.55 18.56C7.47 17.96 8.14 16.96 9.11 16.46C9.69 16.15 10.34 16 11 16H12.99C13.65 16 14.3 16.15 14.88 16.46C15.85 16.96 16.52 17.96 17.44 18.56C17.83 18.81 18.33 19 18.97 19C19.5 19 19.96 18.87 20.36 18.68C21.63 18.07 21.97 16.51 21.99 15.1C22.11 8.09 20.47 5 18.09 4.16C17.7 4.02 17.3 4 16.89 4H16.28C15.4 4 14.55 4.27 13.83 4.77L13.33 5.13C12.94 5.41 12.47 5.55 12 5.55C11.52 5.55 11.05 5.41 10.66 5.13Z" {SR}/><path d="M7.5 9V12M6 10.5H9" {SR}/><circle cx="18.25" cy="10.25" r=".75" fill="currentColor"/><circle cx="15.25" cy="10.25" r=".75" fill="currentColor"/><circle cx="16.75" cy="8.75" r=".75" fill="currentColor"/><circle cx="16.75" cy="11.75" r=".75" fill="currentColor"/>'),
+    'widget': svg(f'<rect x="13.5" y="11.5" width="8" height="10" rx="2.5" {S}/><rect x="2" y="2.5" width="8" height="10" rx="2.5" {S}/><rect x="13.5" y="2.5" width="8" height="6" rx="2.5" {S}/><rect x="2" y="15.5" width="8" height="6" rx="2.5" {S}/>'),
+    'chev': svg(f'<path d="M5 8l7 8 7-8" {SR}/>'),
+    'play': '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 4l16 10L8 24z" fill="#1E1838"/></svg>',
+}
+TAIL = '<svg class="tail" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2H950 l7 8 l7 -8 H1000" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+# хвостик не должен растягиваться: рисуем линию фоном и уголок отдельным svg
+TAIL = '<span class="tail" aria-hidden="true"></span>'
+
+LOGO = open(os.path.expanduser('~/Documents/Claude/nen-redesign/materials/logo-nen.svg'), encoding='utf-8').read()
+LOGO = re.sub(r'fill="#[0-9A-Fa-f]{6}"', 'fill="currentColor"', LOGO)
+LOGO = re.sub(r'<svg ', '<svg aria-hidden="true" ', LOGO, count=1)
+
+SOC_PATHS = json.load(open(os.path.join(ROOT, 'data', 'socials.json'), encoding='utf-8'))
+SOC = [('tg', 'Telegram', 'https://t.me/net_etonorm'), ('vk', 'ВКонтакте', 'https://vk.com/net_eto_normalno'), ('ok', 'Одноклассники', 'https://ok.ru/netetonorm'),
+       ('zen', 'Дзен', 'https://dzen.ru/nenru'), ('youtube', 'YouTube', 'https://www.youtube.com/@netetonorm'), ('pinterest', 'Pinterest', 'https://www.pinterest.com/net_eto_normalno/')]
+
+
+def socials(cls=''):
+    out = []
+    for key, name, url in SOC:
+        vb, body = SOC_PATHS[key]
+        out.append(f'<a href="{url}" target="_blank" rel="noopener" aria-label="{name}"><svg viewBox="{vb}" fill="none" aria-hidden="true">{body}</svg></a>')
+    return f'<div class="socials {cls}">' + ''.join(out) + '</div>'
+
+
+def date_ru(iso):
+    m = re.match(r'(\d{4})-(\d\d)-(\d\d)', iso or '')
+    return f'{int(m.group(3))} {MONTHS[int(m.group(2)) - 1]} {m.group(1)}' if m else ''
+
+
+def plural(n, forms):
+    a, b = n % 10, n % 100
+    return forms[0] if a == 1 and b != 11 else forms[1] if 2 <= a <= 4 and not 12 <= b <= 14 else forms[2]
+
+
+# ---------- общие части ----------
+def themes_links():
+    out = []
+    for t in THEMES:
+        href = 'tema.html' if t != 'Тесты' else '#'
+        stub = '' if t != 'Тесты' else ' data-stub'
+        out.append(f'<a href="{href}"{stub}>{t}</a>')
+    return ''.join(out)
+
+
+def header(active=''):
+    return f'''
+<div class="proto-note">Тестовая версия редизайна. Материалы настоящие, но все карточки ведут на одну статью-образец. <a href="elementy.html">Элементы статьи</a> · <a href="view.html">Макеты картинками</a></div>
+<div class="ad ad-top"><span class="caps">Реклама · верхняя перетяжка · 100% × 200</span><small>Все страницы, над меню</small></div>
+<header class="header" id="header">
+  <div class="wrap header-row">
+    <div class="header-left">
+      <a class="logo" href="index.html" aria-label="НЭН, на главную">{LOGO}</a>
+      {socials('in-header')}
+    </div>
+    <div class="header-right">
+      <div class="header-buttons">
+        <a class="btn" href="#" data-stub>{ICON['school']}Школа НЭН</a>
+        <a class="btn pink" href="#" data-stub>Спецпроект с брендом</a>
+      </div>
+      <div class="header-icons">
+        <a class="icon-btn" href="poisk.html" aria-label="Поиск">{ICON['search']}</a>
+        <a class="icon-btn cabinet" href="#" data-stub aria-label="Личный кабинет">{ICON['user']}</a>
+        <button class="icon-btn burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu">{ICON['burger']}{ICON['close']}</button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap header-mobile-buttons">
+    <a class="btn" href="#" data-stub>{ICON['school']}Школа НЭН</a>
+    <a class="btn pink" href="#" data-stub>Спецпроект</a>
+  </div>
+  <nav class="wrap themes" aria-label="Темы">{themes_links()}</nav>
+  <div class="header-line"></div>
+  <div class="wrap header-tail"><span class="tail"></span></div>
+</header>
+{menu()}'''
+
+
+def menu():
+    themes = ''.join(f'<a href="{"tema.html" if t != "Тесты" else "#"}"{"" if t != "Тесты" else " data-stub"}>{t}</a>' for t in THEMES)
+    themes_m = ''.join(f'<a href="tema.html">{t}</a>' for t in THEMES[:-1])
+    ages = ''.join(f'<a href="tema.html">{a}</a>' for a in AGES)
+    prod = ''.join(f'<a href="#" data-stub>{p}</a>' for p in PRODUCTS)
+    proj = ''.join(f'<a href="proekty.html">{p}</a>' for p in PROJECTS_MENU)
+    return f'''
+<div class="menu-shade" data-close-menu></div>
+<div class="menu" id="menu">
+  <div class="wrap menu-grid">
+    <div class="menu-block"><span class="caps">Темы</span><div class="menu-list two">{themes}</div></div>
+    <div class="menu-block"><span class="caps">Возраст ребенка</span><div class="menu-list">{ages}</div></div>
+    <div class="menu-block"><span class="caps">Продукты НЭН</span><div class="menu-list big products">{prod}</div></div>
+    <div class="menu-block"><span class="caps">Проекты НЭН</span><div class="menu-list two">{proj}</div></div>
+  </div>
+  <div class="menu-mobile">
+    <form class="field" action="poisk.html" role="search">{ICON['search']}<input type="search" name="q" placeholder="Поиск по НЭН" aria-label="Поиск по НЭН"></form>
+    <div class="acc">
+      <details><summary>Темы{ICON['chev']}</summary><div class="menu-list two">{themes_m}</div></details>
+      <details><summary>Возраст ребенка{ICON['chev']}</summary><div class="menu-list two">{ages}</div></details>
+      <details><summary>Проекты НЭН{ICON['chev']}</summary><div class="menu-list">{proj}</div></details>
+      <a href="#" data-stub>Тесты</a>
+    </div>
+    <div class="menu-block"><span class="caps">Продукты НЭН</span><div class="menu-list big products">{prod}</div></div>
+    <div class="menu-mobile-buttons"><a class="btn" href="#" data-stub>{ICON['school']}Школа НЭН</a><a class="btn pink" href="#" data-stub>Спецпроект</a></div>
+    {socials()}
+  </div>
+</div>'''
+
+
+FOOT = [
+    ('Рубрики', ['Новости', 'Лайфхаки', 'Ликбез', 'Беременность и роды', 'После родов', 'Для женщин', 'Мнения', 'Подборки', 'Интервью', 'Тесты', 'Партнеры']),
+    ('Темы', ['Энциклопедия для родителей', 'Отцовство', '35+', 'Бабушки и дедушки', 'Деньги', 'Здоровье', 'Психология', 'Образование', 'Кино и мультфильмы', 'Что посмотреть с детьми', 'Звезды', 'Классики', 'Энциклопедия для девочек', 'Хватит бить детей', 'Генератор имен', 'Развитие ребенка', 'Что почитать с детьми']),
+    ('Возраст', ['0–6 мес', '7–12 мес', '1–2 года', '2–3 года', '3–6 лет', '7–10 лет', 'Подростки']),
+    ('Главное', ['О нас', 'Эксперты НЭН', 'Реклама в НЭН', 'Спецпроекты', 'Работа в НЭН', 'Контакты', 'Соглашение', 'Согласие', 'Политика']),
+]
+
+
+def footer(tab=''):
+    cols = ''
+    for title, links in FOOT:
+        lis = ''
+        for l in links:
+            href = 'eksperty.html' if l == 'Эксперты НЭН' else 'proekty.html' if l == 'Спецпроекты' else 'tema.html'
+            lis += f'<li><a href="{href}">{l}</a></li>'
+        cols += f'<div><span class="caps">{title}</span><ul>{lis}</ul></div>'
+    tabs = [('index.html', 'Главная', ICON['home'] + ICON['home_bold'], 'home'), ('#', 'Школа', ICON['school'], 'school'), ('proekty.html', 'Игры', ICON['game'], 'games'),
+            ('#', 'Приложение', ICON['widget'], 'app'), ('#', 'Кабинет', ICON['user'], 'cab')]
+    tb = ''.join(f'<a href="{h}"{" data-stub" if h == "#" else ""}{" aria-current=\"page\"" if k == tab else ""}>{ic}{n}</a>' for h, n, ic, k in tabs)
+    return f'''
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-sub">
+      <div><a class="logo" href="index.html" aria-label="НЭН, на главную">{LOGO}</a><h2>Подпишитесь на нашу рассылку</h2></div>
+      <div>
+        <form class="footer-form" data-stub-form><label class="field"><input type="email" placeholder="Ваш e-mail" aria-label="Ваш e-mail"></label><button class="btn" type="submit">Подписаться</button></form>
+        <small>Хочу получать дайджест НЭН и даю согласие на обработку моих персональных данных на условиях политики конфиденциальности</small>
+      </div>
+    </div>
+    <hr>
+    <div class="footer-cols">{cols}</div>
+    <div class="footer-soc"><span class="caps">Мы в соцсетях</span>{socials()}</div>
+    <hr>
+    <div class="footer-legal">
+      <strong>18+</strong>
+      <p>Использование и перепечатка материалов сайта n-e-n.ru возможны только с письменного разрешения Администрации сайта и при наличии активной ссылки на сайт n-e-n.ru</p>
+      <p class="links"><a href="#" data-stub>Пользовательское соглашение</a><a href="#" data-stub>Согласие на обработку данных</a><a href="#" data-stub>Политика конфиденциальности</a><a href="#" data-stub>Партнерам</a></p>
+      <p>© 2016–2026 Нет, это нормально. На информационном ресурсе применяются рекомендательные технологии</p>
+    </div>
+  </div>
+</footer>
+<div class="catfish"><div class="ad"><span class="caps">Реклама · CatFish 320 × 100</span><button type="button" aria-label="Закрыть рекламу" data-close-catfish>{ICON['close'].replace('icon i-close', 'icon')}</button></div></div>
+<nav class="tabbar" aria-label="Разделы">{tb}</nav>
+<div class="toast" id="toast" role="status" hidden>В тестовой версии этой страницы нет</div>
+<script src="assets/site.js"></script>'''
+
+
+def page(name, title, body, tab='', cls='', catfish=True):
+    doc = f'''<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{E(title)} · НЭН, тест редизайна</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="{cls}{' has-catfish' if catfish else ''}">
+{header()}
+<main>
+{body}
+</main>
+{footer(tab)}
+</body>
+</html>
+'''
+    open(os.path.join(ROOT, name), 'w', encoding='utf-8').write(doc)
+    print(name, len(doc) // 1024, 'КБ')
+
+
+# ---------- карточки ----------
+ART = 'statya.html'
+
+
+def card(m, fmt='32', extra='', lead=True):
+    tag = f'<a class="tag" href="tema.html">#{E(m["tag"])}</a>'
+    return f'''<article class="card f-{fmt} {extra}">
+  <a class="card-img" href="{ART}" tabindex="-1" aria-hidden="true"><img src="{m['img']}" alt="" loading="lazy"></a>
+  {tag}
+  <h3><a href="{ART}">{E(m['title'])}</a></h3>
+  {f'<p class="lead">{E(m["lead"])}</p>' if lead and m['lead'] else ''}
+</article>'''
+
+
+PATTERNS = [
+    [['32', '11', '34'], ['34', '32', '11'], ['11', '32', '34']],
+    [['11', '34', '32'], ['32', '11', '32'], ['34', '32', '11']],
+    [['32', '34', '11'], ['11', '32', '32'], ['32', '11', '34']],
+]
+MOBILE = ['', 'b', 'b', '', 'b', '', 'b', 'b', '']
+
+
+def tile(items, pattern=0, cls='', hidden=False):
+    pat = PATTERNS[pattern % 3]
+    cols = ''
+    for c in range(3):
+        cs = ''
+        for r in range(3):
+            i = c * 3 + r
+            if i < len(items):
+                cs += card(items[i], pat[c][r], MOBILE[i])
+        cols += f'<div class="tile-col">{cs}</div>'
+    return f'<section class="wrap tile {cls}"{" hidden" if hidden else ""}>{cols}</section>'
+
+
+def promo(kind, label, title, text, btn, pic):
+    return f'''<section class="promo {kind}">
+  <div class="wrap">
+    <div class="promo-pic"><img src="{pic}" alt="" loading="lazy"></div>
+    <div class="promo-text"><span class="caps">{label}</span><h2>{title}</h2><p>{text}</p><a class="btn{' dark' if kind == 'lilac' else ''}" href="{'proekty.html' if kind == 'lilac' else '#'}"{'' if kind == 'lilac' else ' data-stub'}>{btn}</a></div>
+  </div>
+</section>'''
+
+
+def more_block(target):
+    return f'<div class="wrap more"><button class="link" type="button" data-more="{target}">Показать еще материалы</button></div>'
+
+
+# ---------- страницы ----------
+def build_home():
+    h = D['home']
+    first = f'''<section class="wrap first">
+  {card(h[0], '11', 'hero')}
+  <div class="first-col">{card(h[1], '32', 'text-first')}{card(h[2], '11', 'text-first')}</div>
+  <div class="first-col">{card(h[3], '11', 'text-first')}{card(h[4], '32', 'text-first')}</div>
+</section>'''
+    body = '<div class="ad ad-mobile-top"><span class="caps">Реклама · Mobile Top · 300 × 250</span><small>Между меню и первым материалом</small></div>'
+    body += first
+    body += promo('', 'Школа НЭН', 'Курс «Вместо „Перестань немедленно“»', 'Одна строка о том, что получит родитель.', 'Посмотреть программу', 'assets/img/mama-run.png')
+    body += tile(h[5:14], 0)
+    body += promo('lilac', 'Проект НЭН', 'Имена для ребенка: каталог со значениями и подбором', '1592 имени для мальчиков и девочек.', 'Подобрать имя', 'assets/img/mama-heart.png')
+    body += tile(h[14:23], 1)
+    body += promo('deep', 'Приложение НЭН', 'Приложение для родителей', 'Одна строка о том, что получит родитель.', 'Скачать приложение', 'assets/img/mama-car.png')
+    body += tile(h[23:32], 2)
+    body += tile(D['tag'][:9], 0, hidden=True).replace('class="wrap tile "', 'class="wrap tile" id="more-home"')
+    body += more_block('more-home')
+    page('index.html', 'Главная', body, tab='home')
+
+
+def build_tag():
+    t = D['tag']
+    body = f'''<div class="wrap"><div class="page-head"><span class="caps">Тема</span><h1>Подростки</h1>
+<p class="desc">Как разговаривать с подростком, что происходит с его телом и головой и где заканчивается наша ответственность. Описание темы редакция задает в админке.</p></div></div>'''
+    body += tile(t[:9], 0, 'after-head')
+    body += promo('', 'Школа НЭН', 'Курс про подростковые ссоры', 'Одна строка о том, что получит родитель.', 'Посмотреть программу', 'assets/img/mama-run.png')
+    body += tile(t[9:18], 1)
+    extra = tile(D['home'][5:14], 2, hidden=True).replace('class="wrap tile "', 'class="wrap tile" id="more-tag"')
+    body += extra + more_block('more-tag')
+    page('tema.html', 'Подростки', body)
+
+
+def person(label, name, role, bio, count, photo, badges=''):
+    return f'''<div class="wrap"><div class="person">
+  <img class="person-photo" src="{photo}" alt="{E(name)}">
+  <div class="person-text">{f'<span class="caps">{label}</span>' if label else ''}<h1>{E(name)}</h1>{f'<p class="role">{E(role)}</p>' if role else ''}<p class="desc">{E(bio)}</p>{badges}{f'<p class="count">{count}</p>' if count else ''}</div>
+</div><div class="divider-wrap"><span class="tail"></span></div></div>'''
+
+
+def build_author():
+    a = D['author']
+    body = person('Автор', 'Анастасия Хачатурова', '', 'Издатель НЭН. Берет интервью, пишет колонки и большие истории: от портретов Долли Партон и Яёи Кусамы до расследований о том, как взрослые подводят детей.', '', 'assets/img/anastasia.jpg')
+    body += tile(a[:9], 0, 'after-head')
+    if len(a) > 9:
+        body += tile(a[9:18], 1, hidden=True).replace('class="wrap tile "', 'class="wrap tile" id="more-author"') + more_block('more-author')
+    else:
+        body += '<div class="more"></div>'
+    page('avtor.html', 'Анастасия Хачатурова', body)
+
+
+def badges(e):
+    b = '<span class="badge">Эксперт НЭН</span>' if e.get('nen') else ''
+    b += '<span class="badge club">Эксперт Клуба</span>' if e.get('club') else ''
+    return f'<div class="badges">{b}</div>' if b else ''
+
+
+def count_text(n):
+    return f'Не дает нам ошибиться в {n} {"теме" if n % 10 == 1 and n % 100 != 11 else "темах"}' if n else ''
+
+
+def build_experts():
+    cards = ''
+    for e in D['experts']:
+        initials = ''.join(w[0] for w in e['name'].split()[:2])
+        photo = f'<a class="expert-photo" href="ekspert.html" tabindex="-1" aria-hidden="true"><img src="{e["img"]}" alt="" loading="lazy"></a>' if e['img'] else f'<a class="expert-photo empty" href="ekspert.html" tabindex="-1" aria-hidden="true">{E(initials)}</a>'
+        cards += f'''<article class="expert" data-name="{E(e['name'].lower())} {E(e['role'].lower())}" data-nen="{int(e['nen'])}" data-club="{int(e['club'])}">
+  {photo}
+  <div class="expert-text"><h3><a href="ekspert.html">{E(e['name'])}</a></h3><p class="role">{E(e['role'])}</p>{badges(e)}{f'<p class="count">{count_text(e["count"])}</p>' if e['count'] else ''}</div>
+</article>'''
+    n = len(D['experts'])
+    body = f'''<div class="wrap">
+<div class="page-head"><h1>Эксперты НЭН</h1><p class="desc">Врачи, психологи, юристы, педагоги и другие специалисты, которые комментируют материалы НЭН. Здесь можно найти эксперта и открыть все публикации с его участием.</p></div>
+<div class="controls">
+  <div class="controls-left">
+    <label class="field">{ICON['search']}<input type="search" id="expert-q" placeholder="Найти эксперта" aria-label="Найти эксперта"></label>
+    <div class="switch" role="group" aria-label="Тип эксперта"><button type="button" data-filter="all" aria-pressed="true">Все</button><button type="button" data-filter="nen" aria-pressed="false">Эксперты НЭН</button><button type="button" data-filter="club" aria-pressed="false">Эксперты Клуба</button></div>
+  </div>
+  <div class="counter" id="expert-count">{n} {plural(n, ['эксперт', 'эксперта', 'экспертов'])}</div>
+</div>
+<div class="experts" id="experts">{cards}</div>
+<p class="empty-note" id="experts-empty" hidden>Никого не нашли. Проверьте, нет ли опечатки в имени.</p>
+</div>'''
+    page('eksperty.html', 'Эксперты НЭН', body)
+
+
+def build_expert():
+    e = next(x for x in D['experts'] if x['slug'] == D['expert']['slug'])
+    bio = 'Короткая справка об эксперте в два-три предложения: с чем работает, какие темы объясняет читателям НЭН. Текст задается в админке.'
+    body = person('', e['name'], e['role'], bio, count_text(e['count']), e['img'], badges(e))
+    items = D['expert']['items']
+    body += tile(items[:9], 1, 'after-head') + '<div class="more"></div>'
+    page('ekspert.html', e['name'], body)
+
+
+PROJ = [
+    ('#подкаст', 'Нет, это ненормально — тру-крайм-подкаст НЭН', 'Страшные истории про родителей и детей. Включайте, когда дети уснут.', 'https://n-e-n.ru/net-eto-nenorm-truecrime-podcast/', 'assets/img/p-podcast.jpg'),
+    ('#каталог', 'Имена для ребёнка: каталог со значениями и подбором', 'Каталог НЭН: 1592 имени для мальчиков и девочек — значение, происхождение, формы, популярность. Фильтры, подборки и парный свайп-подбор имени.', 'https://n-e-n.ru/imena/', None),
+    ('#игра', 'Помоги маме прийти в себя — игра НЭН', 'Игра НЭН: в каждой комнате выберите одну вещь, которая поможет маме прийти в себя. Передумать не получится.', 'https://n-e-n.ru/zabotnik/', None),
+    ('#игра', 'Родительство. Пробная версия', 'Попробуйте сохранить сон, деньги или кукуху в интерактивной игре НЭН', 'https://n-e-n.ru/parenting-game/', 'assets/img/p-game.jpg'),
+    ('#игра', 'Индекс первоклассника — игра НЭН', 'Соберите ребёнка в школу на один бюджет в любом году с 2016 по 2026. Спойлер: с каждым годом это всё труднее.', 'https://n-e-n.ru/pervoklassnik/', None),
+    ('#спецпроект', 'Нытошная', 'Анонимная стена НЭН, где родители за десять секунд выговариваются о своём дне — и видят, что это происходит не только у них.', 'https://n-e-n.ru/cry/', None),
+    ('#раскраски', 'НЭН Раскраски — акварельная раскраска онлайн', 'Выберите иллюстрацию НЭН и раскрасьте её живыми виртуальными пигментами.', 'https://n-e-n.ru/aquarelle/', None),
+    ('#подборка', 'Что почитать с детьми — рекомендации НЭН', 'Подборка НЭН: книги для детей по возрасту, интересам и настроению ребёнка.', 'https://n-e-n.ru/knigi/', None),
+    ('#подборка', 'Что посмотреть с детьми: фильмы и мультфильмы по возрасту', 'Мультфильмы, фильмы и сериалы для детей и подростков с советами редакции НЭН: с какого возраста смотреть, что важно знать родителям, о чем поговорить.', 'https://n-e-n.ru/kino/', 'assets/img/p-kino.jpg'),
+    ('#спецпроект', 'Хватит бить детей', 'Проект о том, что шлепки, подзатыльники и порка — это не воспитательные методы, а настоящее насилие. О том, как перестать себя оправдывать и все изменить.', 'https://n-e-n.ru/nasilie/', 'assets/img/p-nasilie.jpg'),
+    ('#спецпроект', 'НЭН 10 лет: вы нас ещё не представляете', 'Машина времени к десятилетию НЭН: 14 глав о том, как менялось родительство, игры, подарки и праздничный эфир 10 декабря в 20:00 по Москве.', 'https://n-e-n.ru/10-years/', None),
+]
+
+
+def build_projects():
+    cards = ''
+    for tag, title, desc, url, pic in PROJ:
+        cover = f'<img src="{pic}" alt="" loading="lazy">' if pic else f'<span class="cover-text">{E(title.split(" — ")[0].split(":")[0])}</span>'
+        cards += f'''<article class="card project">
+  <a class="card-img" href="{url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">{cover}</a>
+  <span class="tag">{tag}</span>
+  <h3><a href="{url}" target="_blank" rel="noopener">{E(title)}</a></h3>
+  <p class="lead">{E(desc)}</p>
+</article>'''
+    body = f'''<div class="wrap"><div class="page-head"><h1>Проекты НЭН</h1><p class="desc">Игры, подкаст, каталоги и спецпроекты редакции. Карточки ведут на настоящие страницы проектов.</p></div>
+<div class="projects">{cards}</div></div>'''
+    page('proekty.html', 'Проекты НЭН', body, tab='games')
+
+
+def build_search():
+    idx, seen = [], set()
+    for m in D['home'] + D['tag'] + D['author'] + D['expert']['items']:
+        if m['slug'] in seen:
+            continue
+        seen.add(m['slug'])
+        idx.append({'t': m['title'], 'l': m['lead'], 'g': m['tag'], 'i': m['img'], 'd': date_ru(m['date'])})
+    themes = ''.join(f'<a class="link" href="tema.html">{t}</a>' for t in THEMES[:-1])
+    body = f'''<div class="wrap">
+<div class="search-head"><h1>Поиск</h1>
+  <form class="search-form" action="poisk.html" role="search"><label class="field">{ICON['search']}<input type="search" name="q" id="q" placeholder="Поиск по НЭН" aria-label="Поиск по НЭН" autocomplete="off"></label><button class="btn" type="submit">Найти</button></form>
+  <p class="search-count" id="search-count">Введите слово, например «подростки» или «сон». В тестовой версии поиск идет по {len(idx)} материалам.</p>
+</div>
+<div class="results" id="results"></div>
+<div class="nothing" id="nothing" hidden><img src="assets/img/mama-confused.png" alt=""><h2>Ничего не нашлось</h2><p>Проверьте, нет ли опечатки, или попробуйте другое слово. А можно зайти через темы:</p><div class="nothing-themes">{themes}</div></div>
+</div>
+<script>window.SEARCH_INDEX = {json.dumps(idx, ensure_ascii=False)};</script>'''
+    page('poisk.html', 'Поиск', body)
+
+
+def build_404():
+    body = f'''<div class="wrap notfound">
+  <div class="notfound-text"><div class="num">404</div><h1>Забыла, куда шла</h1><p>Такой страницы у нас нет: ее удалили, переименовали или в ссылку закралась опечатка. Попробуйте поиск или начните с главной.</p>
+    <form class="search-form" action="poisk.html" role="search"><label class="field">{ICON['search']}<input type="search" name="q" placeholder="Поиск по НЭН" aria-label="Поиск по НЭН"></label><button class="btn" type="submit">Найти</button></form>
+    <a class="btn light" href="index.html">На главную</a></div>
+  <div class="notfound-pic"><img src="assets/img/mama-forgot.png" alt="Мама-опоссум чешет затылок"></div>
+</div>'''
+    page('404.html', 'Страница не найдена', body, catfish=False)
+
+
+def clean_inline(node):
+    """Оставляет в абзаце только текст, ссылки, выделения."""
+    for t in node.find_all(True):
+        if t.name == 'a':
+            href = t.get('href', '#')
+            if href.startswith('/'):
+                href = 'https://n-e-n.ru' + href
+            t.attrs = {'href': href, 'target': '_blank', 'rel': 'noopener'}
+        elif t.name in ('b', 'strong', 'i', 'em', 'br'):
+            t.attrs = {}
+        else:
+            t.unwrap()
+    return node.decode_contents().strip()
+
+
+def article_body(a):
+    soup = BeautifulSoup(a['html'], 'html.parser')
+    root = soup
+    out, plate = [], []
+    experts = {e['slug']: e for e in D['experts']}
+
+    def flush():
+        if plate:
+            out.append('<div class="block keyphrase"><span class="tail"></span>' + ' '.join(plate) + '</div>')
+            plate.clear()
+
+    def walk(node):
+        for el in node.children:
+            if not getattr(el, 'name', None):
+                continue
+            cls = el.get('class') or []
+            if el.name == 'p' and 'white' in cls:
+                plate.append(clean_inline(el))
+                continue
+            flush()
+            if el.name == 'p':
+                txt = clean_inline(el)
+                if txt:
+                    out.append(f'<p class="{"big" if "large" in cls else ""}">{txt}</p>'.replace(' class=""', ''))
+            elif el.name in ('h2', 'h3', 'h4'):
+                out.append(f'<{el.name}>{clean_inline(el)}</{el.name}>')
+            elif el.name in ('ul', 'ol'):
+                lis = ''.join(f'<li>{clean_inline(li)}</li>' for li in el.find_all('li', recursive=False))
+                out.append(f'<{el.name}>{lis}</{el.name}>')
+            elif el.name == 'div' and 'expert' in cls:
+                link = el.find('a', class_='expert-link')
+                name = link.get_text(strip=True) if link else ''
+                role_el = el.find('p', class_='title')
+                role = role_el.get_text(' ', strip=True) if role_el else ''
+                slug = (link.get('href', '').strip('/').split('/')[-1]) if link else ''
+                pic = experts.get(slug, {}).get('img') or 'assets/img/anastasia.jpg'
+                out.append(f'<div class="block"><span class="tail"></span><div class="quote-who" style="margin-top:24px"><img src="{pic}" alt=""><a href="ekspert.html"><strong>{E(name)}</strong>{E(role)}</a></div></div>')
+            elif el.name == 'a' and 'suggested-material' in cls:
+                t = el.find(class_='title')
+                im = el.find('img')
+                rel = D['tag'][0]
+                out.append(f'<a class="block related" href="{ART}"><img src="{rel["img"]}" alt=""><div><span class="caps">По теме</span><h4>{E(t.get_text(strip=True) if t else rel["title"])}</h4></div></a>')
+            elif el.name == 'div' and 'blockquote' in cls:
+                bq = el.find('blockquote')
+                txt = bq.get_text(' ', strip=True) if bq else ''
+                txt = re.sub(r'([a-zа-яё?.,»])([А-ЯЁ])', r'\1<br>\2', txt)
+                out.append(f'<div class="block quote"><blockquote>{txt}</blockquote></div>')
+            elif el.name == 'div':
+                walk(el)
+
+    walk(root)
+    flush()
+    return out
+
+
+def build_article():
+    a = D['article']
+    blocks = article_body(a)
+    # вставки своих элементов в текст, чтобы показать их в живой статье
+    promo_i = max(4, len(blocks) // 2)
+    blocks.insert(promo_i, '''<div class="block factoid"><div><div class="num">40</div><div class="unit">минут</div></div><p>Столько, по словам автора, спал днем ее сын. Пример фактоида: цифра, единица под ней и пояснение.</p></div>''')
+    tags = ''.join(f'<a class="tag" href="tema.html">#{E(t)}</a>' for t in a['tags'])
+    nxt = D['tag'][1]
+    side = f'''<aside class="a-side" aria-label="Баннеры">
+  <a class="side-banner" href="#" data-stub><img src="assets/img/mama-run.png" alt=""><span class="caps">Школа НЭН</span><h4>Курс «Первый год»</h4><p>Одна строка о том, что получит родитель.</p><span class="btn">Посмотреть программу</span></a>
+  <div class="ad ad-side"><span class="caps">Реклама · 300 × 600</span><small>Боковой баннер из прайс-листа. Нет рекламы — стоит свой продукт.</small></div>
+  <a class="side-banner" href="#" data-stub><img src="assets/img/mama-car.png" alt=""><span class="caps">Приложение НЭН</span><h4>Приложение для родителей</h4><p>Одна строка о том, что получит родитель.</p><span class="btn">Скачать</span></a>
+</aside>'''
+    body = f'''<div class="ad ad-mobile-top"><span class="caps">Реклама · Mobile Top · 300 × 250</span><small>Между меню и заголовком</small></div>
+<article>
+<div class="wrap a-first">
+  <figure class="a-cover"><img src="{a['cover']}" alt=""><figcaption>Иллюстрация: НЭН</figcaption></figure>
+  <div class="a-title">
+    <div class="a-title-top"><div class="a-tags">{tags}</div><h1>{E(a['title'])}</h1><p class="a-lead">{E(a['lead'])}</p></div>
+    <a class="a-author" href="#" data-stub><span><strong>{E(a['author'] or 'Редакция')}</strong>{date_ru(a['date'])} · читать 9 минут</span></a>
+  </div>
+</div>
+<div class="wrap a-cols">
+  {side}
+  <div class="prose">
+    {''.join(blocks)}
+    <div class="a-end">
+      <div class="a-tags">{tags}</div>
+      <div class="share"><span class="caps">Поделиться</span><a class="link" href="#" data-stub>Telegram</a><a class="link" href="#" data-stub>ВКонтакте</a><a class="link" href="#" data-copy>Скопировать ссылку</a></div>
+      <div><span class="tail"></span><a class="author-card" href="avtor.html" style="margin-top:24px"><img src="assets/img/anastasia.jpg" alt=""><div><strong>Анастасия Хачатурова</strong><p>Образец карточки автора: имя ведет на страницу со всеми материалами. У этой колонки на сайте автор указан как «Редакция».</p></div></a></div>
+    </div>
+  </div>
+</div>
+</article>
+{promo('deep', 'Приложение НЭН', 'Хотите еще?', 'Одна строка о продукте: приложение для родителей.', 'Скачать приложение', 'assets/img/mama-car.png').replace('class="promo deep"', 'class="promo deep" style="margin-top:0"')}
+<section class="wrap feed-next"><span class="tail"></span><span class="caps">Читайте дальше · лента подгружает материалы по тому же тегу</span>
+  <a class="a-first" href="{ART}">
+    <figure class="a-cover"><img src="{nxt['img']}" alt=""></figure>
+    <div class="a-title"><div class="a-title-top"><div class="a-tags"><span class="tag">#{E(nxt['tag'])}</span></div><h2>{E(nxt['title'])}</h2><p class="a-lead">{E(nxt['lead'])}</p></div></div>
+  </a>
+</section>'''
+    page('statya.html', a['title'], body)
+
+
+def build_elements():
+    ex = next(x for x in D['experts'] if x['img'] and x['count'] >= 5)
+    g = [m['img'] for m in D['home'][5:9]]
+    body = f'''<div class="wrap"><div class="demo prose">
+<p class="admark"><span class="caps" style="color:var(--lilac-deep)">Партнерский материал</span><br>Реклама. ООО «Название рекламодателя», ИНН 0000000000. erid: XXXXXXXXXXXX</p>
+<p class="big">Крупный абзац. Им набирают лид в начале статьи и вступление к разделу: два-три предложения, которые читатель должен увидеть первыми.</p>
+<p>Обычный абзац статьи со <a href="#" data-stub>ссылкой внутри текста</a>. На этой странице собраны все элементы, из которых редактор собирает материал. Наведите курсор на ссылки, кнопки и карточки: они реагируют.</p>
+<h2>Заголовок второго уровня</h2>
+<p>Обычный абзац после заголовка второго уровня.</p>
+<h3>Заголовок третьего уровня</h3>
+<p>Абзац стоит ближе к своему заголовку, чем к предыдущему тексту.</p>
+<h4>Заголовок четвертого уровня</h4>
+<p>Короткая подтема внутри раздела.</p>
+<div class="block keyphrase"><span class="tail"></span>Ключевая фраза: главная мысль раздела, набранная крупно. Над ней стоит наш разделитель с уголком.</div>
+<ul><li>Маркированный список: первый пункт.</li><li>Второй пункт, чуть длиннее, чтобы было видно перенос строки внутри пункта списка.</li><li>Третий пункт.</li></ul>
+<ol><li>Нумерованный список: первый шаг.</li><li>Второй шаг.</li><li>Третий шаг.</li></ol>
+<div class="block factoid"><div><div class="num">85%</div></div><p>Фактоид: крупно только цифра, рядом пояснение.</p></div>
+<div class="block factoid"><div><div class="num">2,5</div><div class="unit">млн</div></div><p>Если у цифры есть единица или сокращение, они стоят отдельной строкой под цифрой.</p></div>
+<div class="block quote"><blockquote>Цитата эксперта набрана акцентным шрифтом на светлой плашке, без кавычек-значков и без курсива. Имя ведет на страницу эксперта.</blockquote><div class="quote-who"><img src="{ex['img']}" alt=""><a href="ekspert.html"><strong>{E(ex['name'])}</strong>{E(ex['role'])}</a></div></div>
+<a class="block related" href="{ART}"><img src="{D['tag'][2]['img']}" alt=""><div><span class="caps">По теме</span><h4>{E(D['tag'][2]['title'])}</h4></div></a>
+<figure class="block"><img src="{D['home'][6]['img']}" alt=""><figcaption class="caption">Подпись к картинке: что на ней и кто автор. Фото: имя фотографа / источник</figcaption></figure>
+<div class="block"><div class="gallery">{''.join(f'<img src="{i}" alt="">' for i in g)}</div><p class="caption">Галерея листается вбок. Подпись к кадру и счетчик: 1 из 4</p></div>
+<div class="block"><div class="video"><button type="button" aria-label="Смотреть видео" data-stub>{ICON['play']}</button></div><p class="caption">Подпись к видео: что в нем и откуда оно.</p></div>
+<div class="block post"><div class="post-who"><img src="{D['home'][7]['img']}" alt=""><span><strong>Название канала</strong>Telegram · 12 ноября</span></div><p>Текст поста в несколько строк. Встроенный пост выглядит одинаково для любой соцсети: автор, дата, текст и ссылка на оригинал.</p><a class="link" href="#" data-stub>Открыть в Telegram</a></div>
+<div class="block"><table class="table"><thead><tr><th>Возраст</th><th>Сон ночью</th><th>Сон днем</th></tr></thead><tbody><tr><td>0–3 месяца</td><td>8–9 часов</td><td>7–9 часов</td></tr><tr><td>4–12 месяцев</td><td>9–10 часов</td><td>4–5 часов</td></tr><tr><td>1–2 года</td><td>11 часов</td><td>2–3 часа</td></tr></tbody></table><p class="caption">Цифры в таблице условные.</p></div>
+<div class="block quiz"><div class="quiz-text"><span class="caps" style="color:var(--lilac-deep)">Тест</span><h4>Какой вы родитель в три часа ночи?</h4><p>Семь вопросов, две минуты.</p><a class="btn" href="#" data-stub>Пройти тест</a></div><img src="assets/img/mama-confused.png" alt=""></div>
+<details class="block sources"><summary>Источники · 3{ICON['chev']}</summary><ul><li><a href="#" data-stub>Название исследования или статьи, издание, год</a></li><li><a href="#" data-stub>Название второго источника, организация, год</a></li><li><a href="#" data-stub>Название третьего источника, автор, год</a></li></ul></details>
+<h2 class="demo-title">Нативный материал</h2>
+<p>Нативный материал собирается из тех же элементов. Меняются только цвета плашек и кнопок под брендбук клиента.</p>
+<div class="block partner"><span class="caps">Плашка партнера · наши цвета</span><h4>Заголовок плашки партнера</h4><p>Текст плашки в две-три строки о продукте клиента.</p><a class="btn" href="#" data-stub>Кнопка</a></div>
+<div class="block partner" style="--plate:#E8F1FF;--plate-text:#0E1B3D;--plate-btn:#1F5BFF;--plate-btn-text:#fff"><span class="caps" style="color:inherit">Бренд А</span><h4>Те же элементы в цветах бренда</h4><p>Текст плашки в две-три строки о продукте клиента.</p><a class="btn" href="#" data-stub>Кнопка в цвете бренда</a></div>
+<div class="block partner" style="--plate:#FFF1D6;--plate-text:#3B2400;--plate-btn:#FF7A00;--plate-btn-text:#1E1838"><span class="caps" style="color:inherit">Бренд Б</span><h4>И еще один бренд</h4><p>Текст плашки в две-три строки о продукте клиента.</p><a class="btn" href="#" data-stub>Кнопка в цвете бренда</a></div>
+<div class="notes"><p>* Принадлежит компании Meta, которая признана экстремистской организацией и запрещена в России.</p><p>** Организация признана нежелательной, ее деятельность в России запрещена.</p><p>Материал впервые опубликован 14 марта 2023 года и обновлен 30 ноября 2026 года.</p></div>
+</div></div>'''
+    page('elementy.html', 'Элементы статьи', body)
+
+
+if __name__ == '__main__':
+    build_home(); build_tag(); build_author(); build_experts(); build_expert(); build_projects(); build_search(); build_404(); build_article(); build_elements()

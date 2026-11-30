@@ -1,0 +1,107 @@
+// Тестовая версия редизайна НЭН: меню, раскрывашки, поиск, фильтр экспертов.
+(function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // ---- меню
+  const header = $('#header'), menu = $('#menu'), burger = $('.burger');
+  const placeMenu = () => {
+    const bottom = header.getBoundingClientRect().bottom;
+    menu.style.top = bottom + 'px';
+    menu.style.maxHeight = 'calc(100vh - ' + bottom + 'px)';
+  };
+  const setMenu = (open) => {
+    document.body.classList.toggle('menu-open', open);
+    document.body.classList.toggle('locked', open);
+    burger.setAttribute('aria-expanded', open);
+    burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Меню');
+    if (open) placeMenu();
+  };
+  burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  $$('[data-close-menu]').forEach(el => el.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+  window.addEventListener('resize', () => { if (document.body.classList.contains('menu-open')) placeMenu(); });
+
+  // ---- заглушки: страниц, которых нет в тесте
+  const toast = $('#toast');
+  let timer;
+  const say = (text) => {
+    toast.textContent = text;
+    toast.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => { toast.hidden = true; }, 2200);
+  };
+  document.addEventListener('click', e => {
+    const stub = e.target.closest('[data-stub]');
+    if (stub) { e.preventDefault(); say('В тестовой версии этой страницы нет'); return; }
+    const copy = e.target.closest('[data-copy]');
+    if (copy) {
+      e.preventDefault();
+      if (navigator.clipboard) navigator.clipboard.writeText(location.href);
+      say('Ссылка скопирована');
+    }
+  });
+  $$('[data-stub-form]').forEach(f => f.addEventListener('submit', e => { e.preventDefault(); say('В тестовой версии подписка не работает'); }));
+
+  // ---- нижняя реклама на телефоне
+  $$('[data-close-catfish]').forEach(b => b.addEventListener('click', () => document.body.classList.remove('has-catfish')));
+
+  // ---- «Показать еще»
+  $$('[data-more]').forEach(b => b.addEventListener('click', () => {
+    const t = document.getElementById(b.dataset.more);
+    if (t) { t.hidden = false; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    b.closest('.more').innerHTML = '';
+  }));
+
+  const plural = (n, f) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? f[0] : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? f[1] : f[2]; };
+
+  // ---- эксперты: поиск и переключатель
+  const grid = $('#experts');
+  if (grid) {
+    const cards = $$('.expert', grid), q = $('#expert-q'), count = $('#expert-count'), empty = $('#experts-empty');
+    let filter = 'all';
+    const apply = () => {
+      const s = q.value.trim().toLowerCase();
+      let n = 0;
+      cards.forEach(c => {
+        const ok = (filter === 'all' || c.dataset[filter] === '1') && (!s || c.dataset.name.includes(s));
+        c.hidden = !ok;
+        if (ok) n++;
+      });
+      count.textContent = n + ' ' + plural(n, ['эксперт', 'эксперта', 'экспертов']);
+      empty.hidden = n > 0;
+    };
+    q.addEventListener('input', apply);
+    $$('.switch button').forEach(b => b.addEventListener('click', () => {
+      filter = b.dataset.filter;
+      $$('.switch button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      apply();
+    }));
+  }
+
+  // ---- поиск по материалам
+  const results = $('#results');
+  if (results && window.SEARCH_INDEX) {
+    const input = $('#q'), count = $('#search-count'), nothing = $('#nothing');
+    const hint = count.textContent;
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const run = (text) => {
+      const s = text.trim().toLowerCase();
+      results.innerHTML = '';
+      nothing.hidden = true;
+      if (!s) { count.textContent = hint; return; }
+      const stem = s.length > 4 ? s.slice(0, -2) : s;
+      const found = window.SEARCH_INDEX.filter(m => (m.t + ' ' + m.l + ' ' + m.g).toLowerCase().includes(stem));
+      if (!found.length) { count.textContent = ''; nothing.hidden = false; return; }
+      count.textContent = (found.length === 1 ? 'Нашелся ' : 'Нашлось ') + found.length + ' ' + plural(found.length, ['материал', 'материала', 'материалов']);
+      results.innerHTML = found.slice(0, 20).map(m => `<article class="result">
+  <a class="card-img" href="statya.html" tabindex="-1" aria-hidden="true"><img src="${m.i}" alt="" loading="lazy"></a>
+  <div class="result-text"><a class="tag" href="tema.html">#${esc(m.g)}</a><h3><a href="statya.html">${esc(m.t)}</a></h3><p class="lead">${esc(m.l)}</p>${m.d ? `<p class="date">${m.d}</p>` : ''}</div>
+</article>`).join('');
+    };
+    const q0 = new URLSearchParams(location.search).get('q') || '';
+    input.value = q0;
+    run(q0);
+    input.addEventListener('input', () => run(input.value));
+  }
+})();

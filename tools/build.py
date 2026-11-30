@@ -49,9 +49,12 @@ SOC = [('tg', 'Telegram', 'https://t.me/net_etonorm'), ('vk', 'ВКонтакт�
        ('zen', 'Дзен', 'https://dzen.ru/nenru'), ('youtube', 'YouTube', 'https://www.youtube.com/@netetonorm'), ('pinterest', 'Pinterest', 'https://www.pinterest.com/net_eto_normalno/')]
 
 
-def socials(cls=''):
+SOC_MORE = [('tiktok', 'TikTok', 'https://www.tiktok.com/@net_eto_normalno'), ('podcast', 'Apple Podcasts', 'https://podcasts.apple.com/ru/podcast/id1517870154'), ('ya-music', 'Яндекс Музыка', 'https://music.yandex.ru/album/11410033')]
+
+
+def socials(cls='', full=False):
     out = []
-    for key, name, url in SOC:
+    for key, name, url in (SOC[:4] + SOC_MORE[:1] + SOC[4:] + SOC_MORE[1:] if full else SOC):
         vb, body = SOC_PATHS[key]
         out.append(f'<a href="{url}" target="_blank" rel="noopener" aria-label="{name}"><svg viewBox="{vb}" fill="none" aria-hidden="true">{body}</svg></a>')
     return f'<div class="socials {cls}">' + ''.join(out) + '</div>'
@@ -171,10 +174,10 @@ def footer(tab=''):
     </div>
     <hr>
     <div class="footer-cols">{cols}</div>
-    <div class="footer-soc"><span class="caps">Мы в соцсетях</span>{socials()}</div>
+    <div class="footer-soc"><span class="caps">Мы в соцсетях</span>{socials(full=True)}</div>
     <hr>
     <div class="footer-legal">
-      <strong>18+</strong>
+      <strong class="age" aria-label="Возрастное ограничение 18+">18+</strong>
       <p>Использование и перепечатка материалов сайта n-e-n.ru возможны только с письменного разрешения Администрации сайта и при наличии активной ссылки на сайт n-e-n.ru</p>
       <p class="links"><a href="#" data-stub>Пользовательское соглашение</a><a href="#" data-stub>Согласие на обработку данных</a><a href="#" data-stub>Политика конфиденциальности</a><a href="#" data-stub>Партнерам</a></p>
       <p>© 2016–2026 Нет, это нормально. На информационном ресурсе применяются рекомендательные технологии</p>
@@ -465,9 +468,11 @@ def article_body(a):
                 name = link.get_text(strip=True) if link else ''
                 role_el = el.find('p', class_='title')
                 role = role_el.get_text(' ', strip=True) if role_el else ''
+                role = re.sub(r'\s+', ' ', role)
+                role = re.sub(r'\s+([,.»])', r'\1', role).replace('« ', '«').rstrip(' .') 
                 slug = (link.get('href', '').strip('/').split('/')[-1]) if link else ''
                 pic = experts.get(slug, {}).get('img') or 'assets/img/anastasia.jpg'
-                out.append(f'<div class="block"><span class="tail"></span><div class="quote-who" style="margin-top:24px"><img src="{pic}" alt=""><a href="ekspert.html"><strong>{E(name)}</strong>{E(role)}</a></div></div>')
+                out.append(f'<div class="block expert-inline"><span class="tail"></span><div class="quote-who"><img src="{pic}" alt=""><div><a href="ekspert.html"><strong>{E(name)}</strong></a><span class="role">{E(role)}</span></div></div></div>')
             elif el.name == 'a' and 'suggested-material' in cls:
                 t = el.find(class_='title')
                 im = el.find('img')
@@ -548,7 +553,8 @@ def build_elements():
 <ol><li>Нумерованный список: первый шаг.</li><li>Второй шаг.</li><li>Третий шаг.</li></ol>
 <div class="block factoid"><div><div class="num">85%</div></div><p>Фактоид: крупно только цифра, рядом пояснение.</p></div>
 <div class="block factoid"><div><div class="num">2,5</div><div class="unit">млн</div></div><p>Если у цифры есть единица или сокращение, они стоят отдельной строкой под цифрой.</p></div>
-<div class="block quote"><blockquote>Цитата эксперта набрана акцентным шрифтом на светлой плашке, без кавычек-значков и без курсива. Имя ведет на страницу эксперта.</blockquote><div class="quote-who"><img src="{ex['img']}" alt=""><a href="ekspert.html"><strong>{E(ex['name'])}</strong>{E(ex['role'])}</a></div></div>
+<div class="block quote"><blockquote>Цитата эксперта набрана акцентным шрифтом на светлой плашке, без кавычек-значков и без курсива. Имя ведет на страницу эксперта.</blockquote><div class="quote-who"><img src="{ex['img']}" alt=""><div><a href="ekspert.html"><strong>{E(ex['name'])}</strong></a><span class="role">{E(ex['role'])}</span></div></div></div>
+<div class="block expert-inline"><span class="tail"></span><div class="quote-who"><img src="{ex['img']}" alt=""><div><a href="ekspert.html"><strong>{E(ex['name'])}</strong></a><span class="role">{E(ex['role'])}. Карточка эксперта: над ней разделитель, имя ведет на страницу эксперта.</span></div></div></div>
 <a class="block related" href="{ART}"><img src="{D['tag'][2]['img']}" alt=""><div><span class="caps">По теме</span><h4>{E(D['tag'][2]['title'])}</h4></div></a>
 <figure class="block"><img src="{D['home'][6]['img']}" alt=""><figcaption class="caption">Подпись к картинке: что на ней и кто автор. Фото: имя фотографа / источник</figcaption></figure>
 <div class="block"><div class="gallery">{''.join(f'<img src="{i}" alt="">' for i in g)}</div><p class="caption">Галерея листается вбок. Подпись к кадру и счетчик: 1 из 4</p></div>

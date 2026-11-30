@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Редизайн НЭН: макеты для команды</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,600;0,700;1,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="index">
+<main class="wrap">
+  <p class="label">Черновик, 30 ноября 2026</p>
+  <h1>Редизайн НЭН: макеты для команды</h1>
+  <p class="lead">Здесь лежат картинки макетов нового сайта. Это не работающий сайт: ссылки и кнопки на картинках не нажимаются. Каждый экран есть в двух размерах, для компьютера и для телефона.</p>
+
+  <div class="how">
+    <h2>Как смотреть и что написать в ответ</h2>
+    <ul>
+      <li>Телефонные макеты удобнее открывать с телефона, десктопные с компьютера.</li>
+      <li>Картинки в карточках и часть заголовков поставлены для примера. Оценивайте устройство страницы, а не подбор картинок.</li>
+      <li>В отзыве назовите экран и место на нем: «Главная, телефон, блок под первым баннером».</li>
+      <li>Самое полезное: что непонятно, чего не хватает, что мешает читать и где вы бы не нашли нужное.</li>
+    </ul>
+  </div>
+
+  <h2>Экраны</h2>
+  <ul class="screens" id="screens"></ul>
+
+  <p class="foot">Версия для внутреннего просмотра. Пожалуйста, не пересылайте ссылку за пределы команды.</p>
+</main>
+<script src="pages.js"></script>
+<script>
+  const ul = document.getElementById('screens');
+  PAGES.forEach(p => {
+    const li = document.createElement('li');
+    const links = p.views.map(v => `<a href="view.html?p=${p.id}&v=${v.id}">${v.name}</a>`).join('');
+    li.innerHTML = `<div class="s-text"><h3>${p.title}</h3><p>${p.note}</p></div><div class="s-links">${links}</div>`;
+    ul.appendChild(li);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Редизайн НЭН: макет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,600;0,700;1,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="view">
+<header class="bar">
+  <a class="back" href="index.html">Все экраны</a>
+  <div class="bar-title" id="title"></div>
+  <nav class="tabs" id="tabs" aria-label="Размер экрана"></nav>
+</header>
+<main class="stage" id="stage">
+  <img id="shot" alt="">
+</main>
+<footer class="pager">
+  <a id="prev" href="#"></a>
+  <a id="next" href="#"></a>
+</footer>
+<script src="pages.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  let pi = PAGES.findIndex(p => p.id === q.get('p'));
+  if (pi < 0) pi = 0;
+  const page = PAGES[pi];
+  const view = page.views.find(v => v.id === q.get('v')) || page.views[0];
+
+  document.title = `${page.title}, ${view.name.toLowerCase()} · Редизайн НЭН`;
+  document.getElementById('title').textContent = page.title;
+
+  const tabs = document.getElementById('tabs');
+  page.views.forEach(v => {
+    const a = document.createElement('a');
+    a.href = `view.html?p=${page.id}&v=${v.id}`;
+    a.textContent = v.name;
+    if (v.id === view.id) a.setAttribute('aria-current', 'true');
+    tabs.appendChild(a);
+  });
+
+  const img = document.getElementById('shot');
+  img.src = 'img/' + view.file;
+  img.alt = `${page.title}, ${view.name.toLowerCase()}`;
+  img.style.maxWidth = view.width + 'px';
+  document.getElementById('stage').classList.toggle('narrow', view.width < 600);
+
+  const link = (el, p, label) => {
+    if (!p) { el.hidden = true; return; }
+    const same = p.views.find(v => v.id === view.id) || p.views[0];
+    el.href = `view.html?p=${p.id}&v=${same.id}`;
+    el.textContent = label + p.title;
+  };
+  link(document.getElementById('prev'), PAGES[pi - 1], '← ');
+  link(document.getElementById('next'), PAGES[pi + 1], 'Дальше: ');
+</script>
+</body>
+</html>

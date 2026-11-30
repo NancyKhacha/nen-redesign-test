@@ -15,6 +15,13 @@ THEMES = ['Беременность', 'Роды', 'Малыши', 'Дети и �
 AGES = ['0–6 мес', '7–12 мес', '1–2 года', '2–3 года', '3–6 лет', '7–10 лет', 'Подростки']
 PRODUCTS = ['Школа', 'Приложение', 'Клуб']
 PROJECTS_MENU = ['Подкаст «Не для детей!»', 'Генератор имен', 'Помоги маме', 'Игра для родителей', 'Нытошная', 'Раскраски', 'Хватит бить детей']
+SCHOOL = 'https://n-e-n.ru/school/'
+APP = 'https://n-e-n.ru/parentsapp/'
+CLUB = 'https://club.n-e-n.ru/'
+QUIZ = 'https://n-e-n.ru/quizes/'
+EXT = ' target="_blank" rel="noopener"'
+PRODUCT_URL = {'Школа': SCHOOL, 'Приложение': APP, 'Клуб': CLUB}
+PROMO_URL = {'': SCHOOL, 'lilac': 'https://n-e-n.ru/imena/', 'deep': APP}
 MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
 
 # ---------- иконки ----------
@@ -74,15 +81,15 @@ def plural(n, forms):
 def themes_links():
     out = []
     for t in THEMES:
-        href = 'tema.html' if t != 'Тесты' else '#'
-        stub = '' if t != 'Тесты' else ' data-stub'
+        href = 'tema.html' if t != 'Тесты' else QUIZ
+        stub = '' if t != 'Тесты' else EXT
         out.append(f'<a href="{href}"{stub}>{t}</a>')
     return ''.join(out)
 
 
 def header(active=''):
     return f'''
-<div class="proto-note">Тестовая версия редизайна. Материалы настоящие, но все карточки ведут на одну статью-образец. <a href="elementy.html">Элементы статьи</a> · <a href="view.html">Макеты картинками</a></div>
+<div class="proto-note">Тестовая версия редизайна. Материалы настоящие, но карточки материалов ведут на одну статью-образец. Школа, приложение, клуб, тесты и проекты открывают настоящие страницы. <a href="elementy.html">Элементы статьи</a> · <a href="view.html">Макеты картинками</a></div>
 <div class="ad ad-top"><span class="caps">Реклама · верхняя перетяжка · 100% × 200</span><small>Все страницы, над меню</small></div>
 <header class="header" id="header">
   <div class="wrap header-row">
@@ -92,7 +99,7 @@ def header(active=''):
     </div>
     <div class="header-right">
       <div class="header-buttons">
-        <a class="btn" href="#" data-stub>{ICON['school']}Школа НЭН</a>
+        <a class="btn" href="https://n-e-n.ru/school/" target="_blank" rel="noopener">{ICON['school']}Школа НЭН</a>
         <a class="btn pink" href="#" data-stub>Спецпроект с брендом</a>
       </div>
       <div class="header-icons">
@@ -103,7 +110,7 @@ def header(active=''):
     </div>
   </div>
   <div class="wrap header-mobile-buttons">
-    <a class="btn" href="#" data-stub>{ICON['school']}Школа НЭН</a>
+    <a class="btn" href="https://n-e-n.ru/school/" target="_blank" rel="noopener">{ICON['school']}Школа НЭН</a>
     <a class="btn pink" href="#" data-stub>Спецпроект</a>
   </div>
   <nav class="wrap themes" aria-label="Темы">{themes_links()}</nav>
@@ -114,10 +121,10 @@ def header(active=''):
 
 
 def menu():
-    themes = ''.join(f'<a href="{"tema.html" if t != "Тесты" else "#"}"{"" if t != "Тесты" else " data-stub"}>{t}</a>' for t in THEMES)
+    themes = ''.join(f'<a href="{"tema.html" if t != "Тесты" else QUIZ}"{"" if t != "Тесты" else EXT}>{t}</a>' for t in THEMES)
     themes_m = ''.join(f'<a href="tema.html">{t}</a>' for t in THEMES[:-1])
     ages = ''.join(f'<a href="tema.html">{a}</a>' for a in AGES)
-    prod = ''.join(f'<a href="#" data-stub>{p}</a>' for p in PRODUCTS)
+    prod = ''.join(f'<a href="{PRODUCT_URL[p]}"{EXT}>{p}</a>' for p in PRODUCTS)
     proj = ''.join(f'<a href="proekty.html">{p}</a>' for p in PROJECTS_MENU)
     return f'''
 <div class="menu-shade" data-close-menu></div>
@@ -134,10 +141,10 @@ def menu():
       <details><summary>Темы{ICON['chev']}</summary><div class="menu-list two">{themes_m}</div></details>
       <details><summary>Возраст ребенка{ICON['chev']}</summary><div class="menu-list two">{ages}</div></details>
       <details><summary>Проекты НЭН{ICON['chev']}</summary><div class="menu-list">{proj}</div></details>
-      <a href="#" data-stub>Тесты</a>
+      <a href="{QUIZ}"{EXT}>Тесты</a>
     </div>
     <div class="menu-block"><span class="caps">Продукты НЭН</span><div class="menu-list big products">{prod}</div></div>
-    <div class="menu-mobile-buttons"><a class="btn" href="#" data-stub>{ICON['school']}Школа НЭН</a><a class="btn pink" href="#" data-stub>Спецпроект</a></div>
+    <div class="menu-mobile-buttons"><a class="btn" href="https://n-e-n.ru/school/" target="_blank" rel="noopener">{ICON['school']}Школа НЭН</a><a class="btn pink" href="#" data-stub>Спецпроект</a></div>
     {socials()}
   </div>
 </div>'''
@@ -151,17 +158,27 @@ FOOT = [
 ]
 
 
+FOOT_URL = {
+    'Эксперты НЭН': 'eksperty.html', 'Тесты': QUIZ, 'О нас': 'https://n-e-n.ru/about/', 'Реклама в НЭН': 'https://n-e-n.ru/reklama/',
+    'Спецпроекты': 'https://n-e-n.ru/reklama/specs.html', 'Работа в НЭН': 'https://n-e-n.ru/recruiting/', 'Контакты': 'https://n-e-n.ru/contacts/',
+    'Соглашение': 'https://n-e-n.ru/user-agreement/', 'Согласие': 'https://n-e-n.ru/personal-data/', 'Политика': 'https://n-e-n.ru/confidentiality/',
+    'Деньги': 'https://gde-dengi.n-e-n.ru/', 'Энциклопедия для девочек': 'https://wikigirls.ru/', 'Хватит бить детей': 'https://n-e-n.ru/nasilie/',
+    'Генератор имен': 'https://n-e-n.ru/imena/', 'Развитие ребенка': 'https://n-e-n.ru/razvitie/', 'Что почитать с детьми': 'https://n-e-n.ru/knigi/',
+    'Что посмотреть с детьми': 'https://n-e-n.ru/kino/', 'Партнеры': 'https://n-e-n.ru/category/x/',
+}
+
+
 def footer(tab=''):
     cols = ''
     for title, links in FOOT:
         lis = ''
         for l in links:
-            href = 'eksperty.html' if l == 'Эксперты НЭН' else 'proekty.html' if l == 'Спецпроекты' else 'tema.html'
-            lis += f'<li><a href="{href}">{l}</a></li>'
+            href = FOOT_URL.get(l, 'tema.html')
+            lis += f'<li><a href="{href}"{EXT if href.startswith("http") else ""}>{l}</a></li>'
         cols += f'<div><span class="caps">{title}</span><ul>{lis}</ul></div>'
-    tabs = [('index.html', 'Главная', ICON['home'] + ICON['home_bold'], 'home'), ('#', 'Школа', ICON['school'], 'school'), ('proekty.html', 'Игры', ICON['game'], 'games'),
-            ('#', 'Приложение', ICON['widget'], 'app'), ('#', 'Кабинет', ICON['user'], 'cab')]
-    tb = ''.join(f'<a href="{h}"{" data-stub" if h == "#" else ""}{" aria-current=\"page\"" if k == tab else ""}>{ic}{n}</a>' for h, n, ic, k in tabs)
+    tabs = [('index.html', 'Главная', ICON['home'] + ICON['home_bold'], 'home'), (SCHOOL, 'Школа', ICON['school'], 'school'), ('proekty.html', 'Игры', ICON['game'], 'games'),
+            (APP, 'Приложение', ICON['widget'], 'app'), ('#', 'Кабинет', ICON['user'], 'cab')]
+    tb = ''.join(f'<a href="{h}"{" data-stub" if h == "#" else EXT if h.startswith("http") else ""}{" aria-current=\"page\"" if k == tab else ""}>{ic}{n}</a>' for h, n, ic, k in tabs)
     return f'''
 <footer class="footer">
   <div class="wrap">
@@ -179,7 +196,7 @@ def footer(tab=''):
     <div class="footer-legal">
       <strong class="age" aria-label="Возрастное ограничение 18+">18+</strong>
       <p>Использование и перепечатка материалов сайта n-e-n.ru возможны только с письменного разрешения Администрации сайта и при наличии активной ссылки на сайт n-e-n.ru</p>
-      <p class="links"><a href="#" data-stub>Пользовательское соглашение</a><a href="#" data-stub>Согласие на обработку данных</a><a href="#" data-stub>Политика конфиденциальности</a><a href="#" data-stub>Партнерам</a></p>
+      <p class="links"><a href="https://n-e-n.ru/user-agreement/"{EXT}>Пользовательское соглашение</a><a href="https://n-e-n.ru/personal-data/"{EXT}>Согласие на обработку данных</a><a href="https://n-e-n.ru/confidentiality/"{EXT}>Политика конфиденциальности</a><a href="https://n-e-n.ru/partneram/"{EXT}>Партнерам</a></p>
       <p>© 2016–2026 Нет, это нормально. На информационном ресурсе применяются рекомендательные технологии</p>
     </div>
   </div>
@@ -255,7 +272,7 @@ def promo(kind, label, title, text, btn, pic):
     return f'''<section class="promo {kind}">
   <div class="wrap">
     <div class="promo-pic"><img src="{pic}" alt="" loading="lazy"></div>
-    <div class="promo-text"><span class="caps">{label}</span><h2>{title}</h2><p>{text}</p><a class="btn{' dark' if kind == 'lilac' else ''}" href="{'proekty.html' if kind == 'lilac' else '#'}"{'' if kind == 'lilac' else ' data-stub'}>{btn}</a></div>
+    <div class="promo-text"><span class="caps">{label}</span><h2>{title}</h2><p>{text}</p><a class="btn{' dark' if kind == 'lilac' else ''}" href="{PROMO_URL[kind]}"{EXT}>{btn}</a></div>
   </div>
 </section>'''
 
@@ -500,9 +517,9 @@ def build_article():
     tags = ''.join(f'<a class="tag" href="tema.html">#{E(t)}</a>' for t in a['tags'])
     nxt = D['tag'][1]
     side = f'''<aside class="a-side" aria-label="Баннеры">
-  <a class="side-banner" href="#" data-stub><img src="assets/img/mama-run.png" alt=""><span class="caps">Школа НЭН</span><h4>Курс «Первый год»</h4><p>Одна строка о том, что получит родитель.</p><span class="btn">Посмотреть программу</span></a>
+  <a class="side-banner" href="{SCHOOL}"{EXT}><img src="assets/img/mama-run.png" alt=""><span class="caps">Школа НЭН</span><h4>Курс «Первый год»</h4><p>Одна строка о том, что получит родитель.</p><span class="btn">Посмотреть программу</span></a>
   <div class="ad ad-side"><span class="caps">Реклама · 300 × 600</span><small>Боковой баннер из прайс-листа. Нет рекламы — стоит свой продукт.</small></div>
-  <a class="side-banner" href="#" data-stub><img src="assets/img/mama-car.png" alt=""><span class="caps">Приложение НЭН</span><h4>Приложение для родителей</h4><p>Одна строка о том, что получит родитель.</p><span class="btn">Скачать</span></a>
+  <a class="side-banner" href="{APP}"{EXT}><img src="assets/img/mama-car.png" alt=""><span class="caps">Приложение НЭН</span><h4>Приложение для родителей</h4><p>Одна строка о том, что получит родитель.</p><span class="btn">Скачать</span></a>
 </aside>'''
     body = f'''<div class="ad ad-mobile-top"><span class="caps">Реклама · Mobile Top · 300 × 250</span><small>Между меню и заголовком</small></div>
 <article>
@@ -561,7 +578,7 @@ def build_elements():
 <div class="block"><div class="video"><button type="button" aria-label="Смотреть видео" data-stub>{ICON['play']}</button></div><p class="caption">Подпись к видео: что в нем и откуда оно.</p></div>
 <div class="block post"><div class="post-who"><img src="{D['home'][7]['img']}" alt=""><span><strong>Название канала</strong>Telegram · 12 ноября</span></div><p>Текст поста в несколько строк. Встроенный пост выглядит одинаково для любой соцсети: автор, дата, текст и ссылка на оригинал.</p><a class="link" href="#" data-stub>Открыть в Telegram</a></div>
 <div class="block"><table class="table"><thead><tr><th>Возраст</th><th>Сон ночью</th><th>Сон днем</th></tr></thead><tbody><tr><td>0–3 месяца</td><td>8–9 часов</td><td>7–9 часов</td></tr><tr><td>4–12 месяцев</td><td>9–10 часов</td><td>4–5 часов</td></tr><tr><td>1–2 года</td><td>11 часов</td><td>2–3 часа</td></tr></tbody></table><p class="caption">Цифры в таблице условные.</p></div>
-<div class="block quiz"><div class="quiz-text"><span class="caps" style="color:var(--lilac-deep)">Тест</span><h4>Какой вы родитель в три часа ночи?</h4><p>Семь вопросов, две минуты.</p><a class="btn" href="#" data-stub>Пройти тест</a></div><img src="assets/img/mama-confused.png" alt=""></div>
+<div class="block quiz"><div class="quiz-text"><span class="caps" style="color:var(--lilac-deep)">Тест</span><h4>Какой вы родитель в три часа ночи?</h4><p>Семь вопросов, две минуты.</p><a class="btn" href="{QUIZ}"{EXT}>Пройти тест</a></div><img src="assets/img/mama-confused.png" alt=""></div>
 <details class="block sources"><summary>Источники · 3{ICON['chev']}</summary><ul><li><a href="#" data-stub>Название исследования или статьи, издание, год</a></li><li><a href="#" data-stub>Название второго источника, организация, год</a></li><li><a href="#" data-stub>Название третьего источника, автор, год</a></li></ul></details>
 <h2 class="demo-title">Нативный материал</h2>
 <p>Нативный материал собирается из тех же элементов. Меняются только цвета плашек и кнопок под брендбук клиента.</p>

@@ -162,7 +162,7 @@ ul, ol { padding: 0; list-style: none; }
 .card h3 { font-family: var(--head); font-weight: 600; font-size: 26px; line-height: 32px; margin-bottom: 8px; }
 .card h3 a { transition: color .15s; }
 .card:hover h3 a { color: var(--lilac-deep); }
-.card .lead { font-size: 16px; line-height: 24px; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.card .lead { font-size: 16px; line-height: 24px; color: var(--soft); }
 .card .date { margin-top: 8px; font-size: 14px; line-height: 22px; color: var(--soft); }
 
 /* первый экран */
@@ -249,7 +249,6 @@ ul, ol { padding: 0; list-style: none; }
 .project .card-img { aspect-ratio: 1200 / 630; }
 .cover-text { width: 100%; height: 100%; display: flex; align-items: flex-end; padding: 20px; background: var(--lilac-light); color: var(--lilac-deep); font-family: var(--head); font-weight: 700; font-size: 28px; line-height: 32px; transition: background .2s; }
 .project:hover .cover-text { background: var(--divider); }
-.project .lead { -webkit-line-clamp: unset; }
 
 /* ---------- поиск ---------- */
 .search-head { padding-top: 64px; display: flex; flex-direction: column; gap: 24px; }

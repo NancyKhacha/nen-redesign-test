@@ -3,6 +3,9 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
+  // ---- оглавление: на телефоне свернуто, на десктопе раскрыто
+  if (window.matchMedia('(max-width: 767px)').matches) document.querySelectorAll('.toc').forEach(d => { d.open = false; });
+
   // ---- меню
   // бургер два: в шапке (десктоп) и в таб-баре (телефон)
   const header = $('#header'), menu = $('#menu'), burgers = $$('.burger');

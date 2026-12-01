@@ -474,7 +474,7 @@ ul, ol { padding: 0; list-style: none; }
   .menu-open .header-mobile-buttons { display: none; }
 
   /* меню открывается из таб-бара: панель на весь экран над таб-баром, шапка под ней не нужна */
-  .menu { top: 0 !important; bottom: 65px; max-height: none !important; }
+  .menu { top: 0 !important; bottom: 65px; max-height: none !important; z-index: 35; } /* выше шапки (30): иначе незакрепленная шапка ложится поверх открытого меню */
   .menu-open .catfish { display: none !important; }
   .menu-grid { display: none; }
   .menu-mobile { display: flex; flex-direction: column; gap: 20px; padding: 20px 20px 32px; }

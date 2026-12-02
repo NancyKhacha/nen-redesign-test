@@ -213,6 +213,33 @@ def footer(tab=''):
 <script src="assets/site.js"></script>'''
 
 
+NBSP = '\u00a0'
+SHORT = r'(?:[а-яё]{1,2}|без|для|изо|над|обо|ото|под|при|про|что|как|или|раз|все|еще|уже)'
+RE_SHORT = re.compile(r'(?<![\w\-])(' + SHORT + r') (?=\S)', re.I)
+RE_DASH = re.compile(r' (—|–)')
+RE_NUM = re.compile(r'(\d) (?=[а-яёa-z%‰])', re.I)
+RE_PART = re.compile(r' (же|ли|бы|ль)(?=[\s.,!?…:;»)]|$)', re.I)
+
+
+def typograf(doc):
+    """Висячие предлоги (02.12, просьба сотрудницы НЭН): короткое слово приклеивается к следующему,
+    тире — к предыдущему слову, число — к единице, частицы же/ли/бы — к предыдущему слову. Только текст, не код."""
+    soup = BeautifulSoup(doc, 'html.parser')
+    body = soup.body or soup
+    for node in body.find_all(string=True):
+        if node.parent.name in ('script', 'style', 'code', 'pre', 'textarea') or not node.strip():
+            continue
+        s = str(node)
+        n = RE_SHORT.sub(lambda m: m.group(1) + NBSP, s)
+        n = RE_SHORT.sub(lambda m: m.group(1) + NBSP, n)  # второй проход: «и в доме», «а не»
+        n = RE_DASH.sub(NBSP + r'\1', n)
+        n = RE_NUM.sub(r'\1' + NBSP, n)
+        n = RE_PART.sub(NBSP + r'\1', n)
+        if n != s:
+            node.replace_with(n)
+    return str(soup)
+
+
 def page(name, title, body, tab='', cls='', catfish=True):
     doc = f'''<!doctype html>
 <html lang="ru">
@@ -235,7 +262,7 @@ def page(name, title, body, tab='', cls='', catfish=True):
 </body>
 </html>
 '''
-    open(os.path.join(ROOT, name), 'w', encoding='utf-8').write(doc)
+    open(os.path.join(ROOT, name), 'w', encoding='utf-8').write(typograf(doc))
     print(name, len(doc) // 1024, 'КБ')
 
 
@@ -261,7 +288,9 @@ PATTERNS = [
 MOBILE = ['', 'b', 'b', '', 'b', '', 'b', 'b', '']
 
 
-def tile(items, pattern=0, cls='', hidden=False):
+def tile(items, pattern=0, cls='', hidden=False, wide=()):
+    # wide: номера карточек, у которых на телефоне картинка на всю ширину (проба 02.12 по замечанию сотрудницы:
+    # квадрат одной карточки и узкая картинка следующей стоят рядом, и непонятно, где чья)
     pat = PATTERNS[pattern % 3]
     cols = ''
     for c in range(3):
@@ -269,7 +298,7 @@ def tile(items, pattern=0, cls='', hidden=False):
         for r in range(3):
             i = c * 3 + r
             if i < len(items):
-                cs += card(items[i], pat[c][r], MOBILE[i])
+                cs += card(items[i], pat[c][r], (MOBILE[i] + ' wide').strip() if i in wide else MOBILE[i])
         cols += f'<div class="tile-col">{cs}</div>'
     return f'<section class="wrap tile {cls}"{" hidden" if hidden else ""}>{cols}</section>'
 
@@ -332,7 +361,7 @@ def build_home():
     body = '<div class="ad ad-mobile-top"><span class="caps">Реклама · Mobile Top · 300 × 250</span><small>Между меню и первым материалом</small></div>'
     body += first
     body += specs_block()  # 02.12: место большого баннера под первым экраном отдано спецпроектам
-    body += tile(h[5:14], 0)
+    body += tile(h[5:14], 0, wide=(3,))  # проба 02.12: одна карточка с широкой картинкой, сравнить с соседними
     body += promo('lilac', 'Проект НЭН', 'Имена для ребенка: каталог со значениями и подбором', '1592 имени для мальчиков и девочек.', 'Подобрать имя', 'assets/img/mama-heart.png')
     body += tile(h[14:23], 1)
     body += promo('deep', 'Приложение НЭН', 'Приложение для родителей', 'Одна строка о том, что получит родитель.', 'Скачать приложение', 'assets/img/mama-car.png')

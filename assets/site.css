@@ -552,6 +552,8 @@ ul, ol { padding: 0; list-style: none; }
   .card.b .card-img, .card.text-first .card-img { grid-area: img; width: 128px; aspect-ratio: 1 / 1 !important; margin: 0; order: 0; }
   .card.b .lead, .card.text-first .lead { grid-area: lead; }
   .card.hero .card-img { width: 100%; aspect-ratio: 1 / 1 !important; }
+  /* проба 02.12: картинка карточки на всю ширину колонки, чтобы не стояла впритык к квадрату предыдущей карточки */
+  .card.wide .card-img { width: 100%; }
   .more { padding: 40px 0 56px; }
 
   .promo { margin-top: 56px; }

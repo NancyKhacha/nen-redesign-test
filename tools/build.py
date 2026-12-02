@@ -62,9 +62,11 @@ SOC = [('tg', 'Telegram', 'https://t.me/net_etonorm'), ('vk', 'ВКонтакт�
 SOC_MORE = [('tiktok', 'TikTok', 'https://www.tiktok.com/@net_eto_normalno'), ('podcast', 'Apple Podcasts', 'https://podcasts.apple.com/ru/podcast/id1517870154'), ('ya-music', 'Яндекс Музыка', 'https://music.yandex.ru/album/11410033')]
 
 
-def socials(cls='', full=False):
+def socials(cls='', full=False, only=None):
     out = []
     for key, name, url in (SOC[:4] + SOC_MORE[:1] + SOC[4:] + SOC_MORE[1:] if full else SOC):
+        if only and key not in only:
+            continue
         vb, body = SOC_PATHS[key]
         out.append(f'<a href="{url}" target="_blank" rel="noopener" aria-label="{name}"><svg viewBox="{vb}" fill="none" aria-hidden="true">{body}</svg></a>')
     return f'<div class="socials {cls}">' + ''.join(out) + '</div>'
@@ -98,9 +100,10 @@ def header(active=''):
   <div class="wrap header-row">
     <div class="header-left">
       <a class="logo" href="index.html" aria-label="НЭН, на главную">{LOGO}</a>
-      {socials('in-header')}
+      <span class="tagline">Легендарное медиа<br>для родителей</span>
     </div>
     <div class="header-right">
+      {socials('in-header', only=('tg', 'vk'))}
       <div class="header-buttons">
         <a class="btn" href="https://n-e-n.ru/school/" target="_blank" rel="noopener">{ICON['school']}Школа НЭН</a>
         <a class="btn pink" href="#" data-stub>Спецпроект с брендом</a>
@@ -215,7 +218,7 @@ def footer(tab=''):
 
 NBSP = '\u00a0'
 SHORT = r'(?:[а-яё]{1,2}|без|для|изо|над|обо|ото|под|при|про|что|как|или|раз|все|еще|уже)'
-RE_SHORT = re.compile(r'(?<![\w\-])(' + SHORT + r') (?=\S)', re.I)
+RE_SHORT = re.compile(r'(?<![\w\-])(?!(?:же|ли|бы|ль)(?!\w))(' + SHORT + r') (?=\S)', re.I)
 RE_DASH = re.compile(r' (—|–)')
 RE_NUM = re.compile(r'(\d) (?=[а-яёa-z%‰])', re.I)
 RE_PART = re.compile(r' (же|ли|бы|ль)(?=[\s.,!?…:;»)]|$)', re.I)

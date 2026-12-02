@@ -43,6 +43,8 @@ ul, ol { padding: 0; list-style: none; }
 :focus-visible { outline: 2px solid var(--lilac-deep); outline-offset: 3px; border-radius: 4px; }
 
 .wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--side); }
+/* страховка: если что-то все же вылезет за край, страница не становится шире экрана и таб-бар виден целиком */
+html, body { overflow-x: clip; }
 
 .caps {
   font-family: var(--head);
@@ -112,7 +114,9 @@ ul, ol { padding: 0; list-style: none; }
 /* ---------- шапка ---------- */
 .header { background: var(--bg); position: sticky; top: 0; z-index: 30; }
 .header-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 24px; padding-bottom: 16px; }
-.header-left { display: flex; align-items: center; gap: 32px; }
+.header-left { display: flex; align-items: center; gap: 14px; }
+/* слоган рядом с лого (02.12, вариант А в правке Анастасии: Fira Sans, две строки) */
+.tagline { font-family: var(--head); font-weight: 500; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; }
 .logo { display: block; color: var(--ink); }
 .logo svg { height: 40px; width: auto; display: block; }
 .socials { display: flex; gap: 12px; }
@@ -295,7 +299,7 @@ ul, ol { padding: 0; list-style: none; }
 
 /* ---------- 404 ---------- */
 .notfound { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 620px); gap: var(--gap); align-items: center; padding-top: 72px; padding-bottom: 96px; }
-.notfound-text { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.notfound-text { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; min-width: 0; max-width: 100%; }
 .notfound .num { font-family: var(--head); font-weight: 800; font-size: 96px; line-height: 100px; color: var(--lilac-deep); }
 .notfound h1 { font-family: var(--head); font-weight: 700; font-size: 56px; line-height: 62px; }
 .notfound p { font-size: 20px; line-height: 32px; color: var(--soft); }
@@ -508,7 +512,9 @@ ul, ol { padding: 0; list-style: none; }
   .header .logo svg { height: 28px; }
   .header .socials, .header-buttons, .themes, .header-icons .search, .header .burger { display: none; }
   .header-icons { gap: 8px; }
-  .header-mobile-buttons { display: flex; gap: 8px; padding-bottom: 12px; }
+  .header-mobile-buttons { display: flex; justify-content: center; gap: 8px; padding-bottom: 12px; }
+  .header-left { gap: 10px; }
+  .tagline { font-size: 12px; line-height: 14px; }
   .header-mobile-buttons .btn, .menu-mobile-buttons .btn { padding: 6px 12px; gap: 6px; font-size: 14px; line-height: 20px; }
   .header-mobile-buttons .btn svg, .menu-mobile-buttons .btn svg { width: 18px; height: 18px; }
   .header-tail { display: none !important; }
@@ -583,10 +589,11 @@ ul, ol { padding: 0; list-style: none; }
   .divider-wrap { padding-top: 32px; }
   .tile.after-head { padding-top: 32px; }
 
-  .controls { flex-direction: column; align-items: stretch; gap: 20px; padding-top: 24px; }
+  .controls { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 20px; padding-top: 24px; }  /* перенос с планшета растягивал колонку по ширине переключателя */
   .controls-left { flex-direction: column; align-items: stretch; gap: 20px; }
   .controls .field { width: auto; }
-  .switch { overflow-x: auto; scrollbar-width: none; }
+  .switch { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .controls > *, .controls-left > * { min-width: 0; }
   .switch button { white-space: nowrap; }
   .counter { font-size: 16px; line-height: 24px; }
   .experts { display: flex; flex-direction: column; gap: 32px; padding-top: 32px; padding-bottom: 56px; }

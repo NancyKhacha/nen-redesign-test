@@ -191,8 +191,9 @@ def footer(tab=''):
     return f'''
 <footer class="footer">
   <div class="wrap">
+    <div class="footer-brand"><a class="logo" href="index.html" aria-label="НЭН, на главную">{LOGO}</a><p class="footer-tagline">Легендарное медиа для родителей</p></div>
     <div class="footer-sub">
-      <div><a class="logo" href="index.html" aria-label="НЭН, на главную">{LOGO}</a><h2>Подпишитесь на нашу рассылку</h2></div>
+      <div><h2>Подпишитесь на нашу рассылку</h2></div>
       <div>
         <form class="footer-form" data-stub-form><label class="field"><input type="email" placeholder="Ваш e-mail" aria-label="Ваш e-mail"></label><button class="btn" type="submit">Подписаться</button></form>
         <small>Хочу получать дайджест НЭН и даю согласие на обработку моих персональных данных на условиях политики конфиденциальности</small>

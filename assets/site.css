@@ -453,7 +453,10 @@ html, body { overflow-x: clip; }
 .footer { background: var(--ink); color: var(--bg); padding: 72px 0 56px; }
 .footer .logo { color: var(--bg); }
 .footer-sub { display: grid; grid-template-columns: 510fr 730fr; gap: var(--gap); padding-bottom: 56px; }
-.footer-sub h2 { margin-top: 16px; font-family: var(--head); font-weight: 600; font-size: 28px; line-height: 34px; }
+/* слоган в футере (02.12): места много, поэтому крупно и в строку рядом с лого */
+.footer-brand { display: flex; align-items: center; gap: 24px; padding-bottom: 56px; }
+.footer-tagline { font-family: var(--head); font-weight: 600; font-size: 32px; line-height: 40px; color: var(--bg); }
+.footer-sub h2 { font-family: var(--head); font-weight: 600; font-size: 28px; line-height: 34px; }
 .footer-form { display: flex; gap: 10px; }
 .footer-form .field { flex: 1; background: var(--bg); }
 .footer-sub small { display: block; margin-top: 12px; font-size: 14px; line-height: 22px; color: var(--divider); }
@@ -681,6 +684,8 @@ html, body { overflow-x: clip; }
   .demo { padding-top: 24px; padding-bottom: 56px; }
 
   .footer { padding: 48px 0 48px; }
+  .footer-brand { gap: 16px; padding-bottom: 40px; }
+  .footer-tagline { font-size: 24px; line-height: 28px; }
   .footer-sub { display: flex; flex-direction: column; gap: 16px; padding-bottom: 40px; }
   .footer-sub h2 { font-size: 24px; line-height: 30px; }
   .footer-form { flex-direction: column; }

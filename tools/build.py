@@ -557,7 +557,7 @@ def build_article():
     for i, b in enumerate(blocks):
         if 'block keyphrase' in b and 'Так, стоп' in b:
             q = b.replace('<div class="block keyphrase"><span class="tail"></span>', '', 1)[:-len('</div>')]
-            blocks[i] = ('<div class="block equote"><blockquote>' + q + '</blockquote><span class="tail"></span>'
+            blocks[i] = ('<div class="block equote" id="citata-eksperta"><blockquote>' + q + '</blockquote><span class="tail"></span>'
                          '<div class="quote-who"><a href="ekspert.html"><strong>Анна Мельникова</strong></a>'
                          '<span class="role">педагог-психолог, создатель приложения Midmoon</span></div></div>')
     # вставки своих элементов в текст, чтобы показать их в живой статье
@@ -620,7 +620,7 @@ def build_elements():
 <ol><li>Нумерованный список: первый шаг.</li><li>Второй шаг.</li><li>Третий шаг.</li></ol>
 <div class="block factoid"><div><div class="num">85%</div></div><p>Фактоид: крупно только цифра, рядом пояснение.</p></div>
 <div class="block factoid"><div><div class="num">2,5</div><div class="unit">млн</div></div><p>Если у цифры есть единица или сокращение, они стоят отдельной строкой под цифрой.</p></div>
-<div class="block equote"><blockquote>Цитата эксперта набрана акцентным шрифтом, без плашки, без фотографии и без кавычек-значков. Под текстом стоит наш разделитель в зеркальном виде: уголок слева ведет к имени и подписи.</blockquote><span class="tail"></span><div class="quote-who"><a href="ekspert.html"><strong>{E(ex['name'])}</strong></a><span class="role">{E(ex['role'])}</span></div></div>
+<div class="block equote" id="citata-eksperta"><blockquote>Цитата эксперта набрана акцентным шрифтом, без плашки, без фотографии и без кавычек-значков. Под текстом стоит наш разделитель в зеркальном виде: уголок слева ведет к имени и подписи.</blockquote><span class="tail"></span><div class="quote-who"><a href="ekspert.html"><strong>{E(ex['name'])}</strong></a><span class="role">{E(ex['role'])}</span></div></div>
 <div class="block quote"><blockquote>Цитата без автора: прямая речь героя или фраза из письма читательницы. Она стоит на светлой плашке.</blockquote></div>
 <div class="block expert-inline"><span class="tail"></span><div class="quote-who"><img src="{ex['img']}" alt=""><div><a href="ekspert.html"><strong>{E(ex['name'])}</strong></a><span class="role">{E(ex['role'])}. Карточка эксперта: над ней разделитель, имя ведет на страницу эксперта.</span></div></div></div>
 <a class="block related" href="{ART}"><img src="{D['tag'][2]['img']}" alt=""><div><span class="caps">По теме</span><h4>{E(D['tag'][2]['title'])}</h4></div></a>

@@ -366,6 +366,7 @@ ul, ol { padding: 0; list-style: none; }
 .equote blockquote { font-family: var(--head); font-size: 22px; line-height: 34px; }
 .equote .tail { transform: scaleX(-1); }
 .equote .quote-who { display: block; }
+.block[id] { scroll-margin-top: 160px; }  /* прямые ссылки на элемент: не прятать под закрепленной шапкой */
 .expert-inline { max-width: 620px; }
 .expert-inline .quote-who { margin-top: 24px; align-items: flex-start; }
 .expert-inline .quote-who img { width: 96px; height: 96px; }
@@ -633,6 +634,9 @@ ul, ol { padding: 0; list-style: none; }
   .prose > * + * { margin-top: 20px; }
   .prose > .big { font-size: 20px; line-height: 32px; }
   .equote blockquote { font-size: 20px; line-height: 30px; }
+  .equote .quote-who strong { font-size: 16px; line-height: 22px; }
+  .equote .quote-who .role { font-size: 14px; line-height: 20px; }
+  .block[id] { scroll-margin-top: 24px; }
   .toc summary, .faq summary { font-size: 20px; line-height: 26px; }
   .toc ol { font-size: 16px; line-height: 24px; }
   .faq summary { gap: 16px; padding: 16px 0; }

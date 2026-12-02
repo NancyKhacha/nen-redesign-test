@@ -758,7 +758,6 @@ def plural_q(n):
 def build_test():
     q = json.load(open(os.path.join(ROOT, 'data', 'quiz.json'), encoding='utf-8'))
     n = len(q['questions'])
-    done = round(q['completions'] / 1000)
     check = svg('<path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>', cls='icon i-ok')
     cross = svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>', cls='icon i-no')
     qs = ''
@@ -789,8 +788,8 @@ def build_test():
   <div class="a-title">
     <div class="a-title-top"><div class="a-tags"><a class="tag" href="test.html">#тесты</a></div><h1>{E(q['title'])}</h1><p class="a-lead">{E(q['intro'])}</p></div>
     <div class="qz-go">
-      <div class="a-meta"><span class="qz-meta">{n} {plural_q(n)}<br>прошли {done} тыс. человек</span>{share(False, 'top')}</div>
       <button class="btn" type="button" data-quiz-start>Начать тест</button>
+      {share()}
     </div>
   </div>
 </div>

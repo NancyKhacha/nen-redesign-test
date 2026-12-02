@@ -738,9 +738,9 @@ html, body { overflow-x: clip; }
 @media (max-width: 767px) { .toast { bottom: 84px; font-size: 14px; } .has-catfish .toast { bottom: 190px; } }
 
 /* ---- тест (02.12, по пробе 208:720): старт как первый экран статьи, вопросы в колонке текста ---- */
-.qz-go { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-.qz-go .a-meta { align-self: stretch; }
-.qz-meta { font-size: 14px; line-height: 20px; color: var(--soft); }
+/* старт: заголовок, подводка, кнопка и «Поделиться» идут подряд, а не прижимаются к низу картинки */
+.qz-start .a-title { justify-content: flex-start; }
+.qz-go { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
 #quiz-wrap { scroll-margin-top: 160px; padding-top: 8px; }
 .qz-progress { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
 .qz-num { font-family: var(--head); font-weight: 600; font-size: 16px; line-height: 22px; color: var(--lilac-deep); }

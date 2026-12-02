@@ -769,6 +769,8 @@ html, body { overflow-x: clip; }
 .qz-more h2 { font-family: var(--head); font-weight: 600; font-size: 32px; line-height: 40px; padding-top: 24px; }
 .qz-tile { padding-top: 40px; padding-bottom: 96px; }
 @media (max-width: 767px) {
+  /* старт теста на телефоне как в утвержденной пробе: обложка сразу под шапкой, под ней заголовок и кнопка */
+  .qz-start.a-first { flex-direction: column; padding-top: 0; }
   #quiz-wrap { scroll-margin-top: 24px; padding-top: 32px; }
   .qz-question { font-size: 24px; line-height: 30px; }
   .qz-progress { gap: 8px; margin-bottom: 24px; }

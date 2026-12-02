@@ -377,7 +377,7 @@ html, body { overflow-x: clip; }
 .related { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--gap); align-items: center; }
 .related img { width: 160px; height: 160px; border-radius: var(--r); object-fit: cover; transition: transform .3s; }
 .related:hover img { transform: scale(1.03); }
-.prose a.related, .prose a.related:hover { color: inherit; text-decoration: none; }
+.prose a.related:not(.btn):not(.tag), .prose a.related:not(.btn):not(.tag):hover { color: inherit; text-decoration: none; }
 .related h4 { margin: 8px 0 0; font-family: var(--head); font-weight: 600; font-size: 24px; line-height: 30px; transition: color .15s; }
 .related:hover h4 { color: var(--lilac-deep); }
 .partner { border-radius: var(--r); padding: 32px 40px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; background: var(--plate, var(--lilac-light)); color: var(--plate-text, var(--ink)); }
@@ -432,8 +432,18 @@ html, body { overflow-x: clip; }
 
 .a-end { margin-top: 72px; display: flex; flex-direction: column; gap: 36px; }
 .a-end .a-tags .tag { font-size: 22px; line-height: 30px; }
-.share { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; font-weight: 500; font-size: 20px; line-height: 26px; }
-.prose a.author-card, .prose a.author-card:hover { color: inherit; text-decoration: none; }
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+/* «Поделиться» иконками (02.12): круглые, как соцсети в шапке; в начале статьи — справа от строки автора */
+.share .caps { margin-right: 4px; }
+.share a { display: block; color: var(--ink); transition: color .15s, transform .15s; }
+.share a:hover { color: var(--lilac-deep); transform: translateY(-2px); }
+.share svg { width: 32px; height: 32px; display: block; }
+.a-meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.a-meta .a-author { min-width: 0; }
+.share.top { flex: none; flex-wrap: nowrap; }
+.prose a.author-card:not(.btn):not(.tag), .prose a.author-card:not(.btn):not(.tag):hover { color: inherit; text-decoration: none; }
+.prose .share a:not(.btn):not(.tag) { color: var(--ink); text-decoration: none; }
+.prose .share a:not(.btn):not(.tag):hover { color: var(--lilac-deep); }
 .author-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 24px; align-items: center; }
 .author-card img { width: 96px; height: 96px; border-radius: var(--r); object-fit: cover; }
 .author-card strong { font-family: var(--head); font-weight: 600; font-size: 24px; line-height: 30px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; transition: color .15s; }
@@ -640,6 +650,8 @@ html, body { overflow-x: clip; }
   .a-cover figcaption { padding: 0 20px; }
   .a-title h1, .feed-next .a-title h2 { font-size: 30px; line-height: 36px; }
   .a-title { gap: 20px; }
+  .share.top { gap: 10px; }
+  .share.top svg { width: 28px; height: 28px; }
   .a-cols { display: block; padding-bottom: 56px; }
   .a-side { display: none; }
   .prose { font-size: 18px; line-height: 30px; }
@@ -720,6 +732,8 @@ html, body { overflow-x: clip; }
 }
 
 .toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); z-index: 60; padding: 12px 20px; border-radius: var(--r); background: var(--ink); color: var(--bg); font-size: 16px; line-height: 24px; box-shadow: 0 8px 24px rgba(30, 24, 56, .25); white-space: nowrap; }
+/* узкие телефоны: слоган в футере в две строки, а не в четыре */
+@media (max-width: 389px) { .footer-tagline { font-size: 20px; line-height: 24px; } }
 @media (max-width: 767px) { .toast { bottom: 84px; font-size: 14px; } .has-catfish .toast { bottom: 190px; } }
 
 @media (prefers-reduced-motion: reduce) {

@@ -563,6 +563,59 @@ def build_article():
     # вставки своих элементов в текст, чтобы показать их в живой статье
     promo_i = max(4, len(blocks) // 2)
     blocks.insert(promo_i, '''<div class="block factoid"><div><div class="num">40</div><div class="unit">минут</div></div><p>Столько, по словам автора, спал днем ее сын. Пример фактоида: цифра, единица под ней и пояснение.</p></div>''')
+    # 02.12: в образце показаны все элементы статьи, даже те, под которые в боевом тексте нет материала
+    # (просьба Анастасии). Тексты этих врезок придуманы для образца.
+    def at(pred, start=0):
+        return next(i for i, b in enumerate(blocks) if i >= start and pred(b))
+    hm = D['home']
+    # таблица — в разделе про режим сна, после ключевой фразы
+    i = at(lambda b: b.startswith('<h2>Робот'))
+    blocks.insert(i + 4, '''<div class="block"><table class="table"><thead><tr><th>Возраст</th><th>Сон ночью</th><th>Сон днем</th></tr></thead><tbody><tr><td>0–3 месяца</td><td>8–9 часов</td><td>7–9 часов</td></tr><tr><td>4–12 месяцев</td><td>9–10 часов</td><td>4–5 часов</td></tr><tr><td>1–2 года</td><td>11 часов</td><td>2–3 часа</td></tr></tbody></table><p class="caption">Сколько в среднем спят дети в первые два года*</p></div>''')
+    # пост из соцсетей — в разделе про одиночество
+    i = at(lambda b: b.startswith('<h2>Вакуум'))
+    blocks.insert(i + 3, '''<div class="block post"><div class="post-who"><img src="assets/img/mama-heart.png" alt=""><span><strong>Нет, это нормально</strong>Telegram · 12 ноября</span></div><p>Спросили подписчиц, что они делают в три часа ночи, пока кормят. Самый частый ответ: «Читаю НЭН и понимаю, что я не одна». Второй по частоте: «Плачу». Оба ответа нормальные.</p><a class="link" href="#" data-stub>Открыть в Telegram</a></div>''')
+    # врезка теста — в конце раздела о темных мыслях
+    i = at(lambda b: b.startswith('<h2>Физика'))
+    blocks.insert(i, f'''<div class="block quiz"><div class="quiz-text"><span class="caps" style="color:var(--lilac-deep)">Тест</span><h4>Какой вы родитель в три часа ночи?</h4><p>Семь вопросов, две минуты.</p><a class="btn" href="{QUIZ}"{EXT}>Пройти тест</a></div><img src="assets/img/mama-confused.png" alt=""></div>''')
+    # картинка с подписью, H3 и H4 — в разделе «Физика боли и „мама для мамы“»
+    i = at(lambda b: b.startswith('<h2>Физика'))
+    blocks.insert(i + 2, f'''<figure class="block"><img src="{hm[24]['img']}" alt=""><figcaption class="caption">Недосып в первые месяцы копится неделями, и днем от него не спасают ни кофе, ни сериалы. Фото: архив НЭН</figcaption></figure>''')
+    blocks.insert(i + 3, '<h3>Мама для мамы</h3>')
+    blocks.insert(i + 5, '<h4>Что можно попросить у близких</h4>')
+    blocks.insert(i + 6, '<p>Не «помогите чем-нибудь», а конкретное дело: забрать ребенка на час утром, приготовить ужин на два дня, посидеть рядом, пока вы кормите. На конкретную просьбу легче согласиться.</p>')
+    # нумерованный список и видео — в разделе про внутреннюю опору
+    i = at(lambda b: b.startswith('<h2>Твой личный'))
+    blocks.insert(i + 3, '<p>Начать можно с трех простых шагов.</p>')
+    blocks.insert(i + 4, '<ol><li>Назвать, что происходит: «Я злюсь, потому что не сплю третью ночь».</li><li>Сделать что-то для тела: выпить воды, опустить плечи, медленно выдохнуть.</li><li>Сказать себе то, что вы сказали бы подруге в такой же ночи.</li></ol>')
+    j = at(lambda b: b.startswith('<h2>Счастье'))
+    blocks.insert(j, f'''<div class="block"><div class="video"><button type="button" aria-label="Смотреть видео" data-stub>{ICON['play']}</button></div><p class="caption">Анна Мельникова о том, что говорить себе ночью, когда сил не осталось. Видео: НЭН</p></div>''')
+    # галерея — в разделе про счастье в мелочах, после списка
+    i = at(lambda b: b.startswith('<ul>'), at(lambda b: b.startswith('<h2>Счастье')))
+    blocks.insert(i + 1, f'''<div class="block"><div class="gallery">{''.join(f'<img src="{hm[k]["img"]}" alt="">' for k in (24, 11, 17, 26))}</div><p class="caption">Микродозы счастья из писем читательниц. Фото: архив НЭН · 1 из 4</p></div>''')
+    # в конце: частые вопросы, источники, примечания
+    faq = [
+        ('Нормально ли злиться на ребенка, который не спит?',
+         'Да. Злость от недосыпа — частая реакция уставшего человека, она не делает вас плохой матерью. Важно не действовать на ее пике: положить ребенка в безопасное место, выйти на пару минут и подышать. Если злость пугает вас или не проходит, поговорите с психологом.'),
+        ('Когда ночные пробуждения — повод идти к врачу?',
+         'Частые пробуждения у младенцев обычны. Но если ребенок резко стал просыпаться чаще, плачет так, будто ему больно, плохо ест или у него температура, покажите его педиатру.'),
+        ('Как понять, что усталость перешла в депрессию?',
+         'Если плохое настроение держится больше двух недель, вы перестали радоваться всему, а не только ночам, или появились мысли, что ребенку будет лучше без вас, обратитесь к врачу или психологу сразу. Послеродовая депрессия лечится, и просить помощи нормально.'),
+    ]
+    qa = ''.join(f'''<details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"><summary><span itemprop="name">{E(q)}</span>{ICON['chev']}</summary><div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">{E(ans)}</p></div></details>''' for q, ans in faq)
+    blocks.append('<h2 id="h-faq">Частые вопросы</h2>')
+    blocks.append(f'<div class="block faq" itemscope itemtype="https://schema.org/FAQPage">{qa}</div>')
+    blocks.append(f'''<details class="block sources"><summary>Источники · 3{ICON['chev']}</summary><ul><li><a href="#" data-stub>Название исследования о сне младенцев, журнал, год</a></li><li><a href="#" data-stub>Рекомендации о послеродовой депрессии, организация, год</a></li><li><a href="#" data-stub>Книга о материнской усталости, автор, год</a></li></ul></details>''')
+    blocks.append('<div class="notes"><p>* Цифры в таблице условные, для образца. Ориентиры по сну именно вашего ребенка подскажет педиатр.</p><p>Материал впервые опубликован 22 апреля 2026 года и обновлен 2 декабря 2026 года.</p></div>')
+    # оглавление: ссылки на все H2, сразу после карточки эксперта
+    toc, n = [], 0
+    for k, b in enumerate(blocks):
+        if b.startswith('<h2>'):
+            n += 1
+            blocks[k] = b.replace('<h2>', f'<h2 id="h-{n}">', 1)
+            toc.append((f'h-{n}', BeautifulSoup(b, 'html.parser').get_text()))
+    toc.append(('h-faq', 'Частые вопросы'))
+    items = ''.join(f'<li><a href="#{h}">{E(x)}</a></li>' for h, x in toc)
+    blocks.insert(at(lambda b: 'block expert-inline' in b) + 1, f'<details class="block toc" open><summary>Содержание{ICON["chev"]}</summary><ol>{items}</ol></details>')
     tags = ''.join(f'<a class="tag" href="tema.html">#{E(t)}</a>' for t in a['tags'])
     nxt = D['tag'][1]
     side = f'''<aside class="a-side" aria-label="Баннеры">
@@ -576,7 +629,7 @@ def build_article():
   <figure class="a-cover"><img src="{a['cover']}" alt=""><figcaption>Иллюстрация: НЭН</figcaption></figure>
   <div class="a-title">
     <div class="a-title-top"><div class="a-tags">{tags}</div><h1>{E(a['title'])}</h1><p class="a-lead">{E(a['lead'])}</p></div>
-    <a class="a-author" href="#" data-stub><span><strong>{E(a['author'] or 'Редакция')}</strong>{date_ru(a['date'])} · читать 9 минут</span></a>
+    <a class="a-author" href="#" data-stub><span><strong>{E(a['author'] or 'Редакция')}</strong>{date_ru(a['date'])} · обновлено 2 декабря 2026 · читать 9 минут</span></a>
   </div>
 </div>
 <div class="wrap a-cols">

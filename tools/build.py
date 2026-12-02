@@ -552,6 +552,14 @@ def article_body(a):
 def build_article():
     a = D['article']
     blocks = article_body(a)
+    # 02.12: «Так, стоп…» — цитата эксперта нового вида (01.12: без фото и плашки, зеркальный разделитель),
+    # как в макете статьи; редакция разметила этот абзац плашкой, в образце показываем на нем новую цитату
+    for i, b in enumerate(blocks):
+        if 'block keyphrase' in b and 'Так, стоп' in b:
+            q = b.replace('<div class="block keyphrase"><span class="tail"></span>', '', 1)[:-len('</div>')]
+            blocks[i] = ('<div class="block equote"><blockquote>' + q + '</blockquote><span class="tail"></span>'
+                         '<div class="quote-who"><a href="ekspert.html"><strong>Анна Мельникова</strong></a>'
+                         '<span class="role">педагог-психолог, создатель приложения Midmoon</span></div></div>')
     # вставки своих элементов в текст, чтобы показать их в живой статье
     promo_i = max(4, len(blocks) // 2)
     blocks.insert(promo_i, '''<div class="block factoid"><div><div class="num">40</div><div class="unit">минут</div></div><p>Столько, по словам автора, спал днем ее сын. Пример фактоида: цифра, единица под ней и пояснение.</p></div>''')

@@ -213,6 +213,27 @@ ul, ol { padding: 0; list-style: none; }
 .divider-wrap { padding-top: 56px; }
 .tile.after-head { padding-top: 56px; }
 
+/* спецпроекты на главной (02.12): лента карточек 2:3 вместо баннера под первым экраном.
+   Лента выходит за правое поле до края экрана, чтобы был виден край следующей карточки. */
+.specs { --pad: max(var(--side), calc((100% - 1440px) / 2 + var(--side))); margin-top: 88px; padding: 56px 0 64px; background: var(--lilac-deep); color: var(--bg); }
+.specs-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: 40px; }
+.specs .caps { display: block; margin-bottom: 12px; color: var(--green); }
+.specs h2 { font-family: var(--head); font-weight: 800; font-size: 48px; line-height: 52px; }
+.specs-nav { display: flex; align-items: center; gap: 12px; }
+.specs-nav .btn { margin-right: 12px; }
+.spec-arrow { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid rgba(250, 248, 255, .55); border-radius: var(--r); background: none; color: var(--bg); cursor: pointer; transition: background .15s, border-color .15s, opacity .15s; }
+.spec-arrow:hover { background: rgba(250, 248, 255, .14); border-color: var(--bg); }
+.spec-arrow:disabled { opacity: .35; cursor: default; background: none; border-color: rgba(250, 248, 255, .55); }
+.specs-track { display: flex; gap: var(--gap); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 0 var(--pad); scroll-padding: 0 var(--pad); scrollbar-width: none; }
+.specs-track::-webkit-scrollbar { display: none; }
+.spec { flex: 0 0 290px; scroll-snap-align: start; }
+.spec a { display: flex; flex-direction: column; gap: 16px; }
+.spec-img { display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--r); background: var(--lilac); }
+.spec-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.spec a:hover .spec-img img { transform: scale(1.04); }
+.spec h3 { font-family: var(--head); font-weight: 600; font-size: 22px; line-height: 28px; }
+.specs-foot { display: none; }
+
 .badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .badge { padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 12px; line-height: 16px; background: var(--lilac-light); }
 .badge.club { background: var(--green); }
@@ -460,6 +481,7 @@ ul, ol { padding: 0; list-style: none; }
   .card.hero { grid-column: 1 / -1; }
   .promo .wrap { gap: 48px; }
   .promo h2 { font-size: 48px; line-height: 54px; }
+  .specs h2 { font-size: 40px; line-height: 44px; }
   .promo-pic { flex-basis: 300px; height: 300px; }
   .experts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .person { gap: 48px; }
@@ -532,6 +554,16 @@ ul, ol { padding: 0; list-style: none; }
   .more { padding: 40px 0 56px; }
 
   .promo { margin-top: 56px; }
+  /* спецпроекты: свайп пальцем, стрелок нет; карточка 240, справа виден край следующей; кнопка под лентой */
+  .specs { margin-top: 56px; padding: 32px 0 40px; }
+  .specs-head { margin-bottom: 20px; }
+  .specs h2 { font-size: 28px; line-height: 32px; }
+  .specs-nav { display: none; }
+  .specs-track { gap: 16px; }
+  .spec { flex-basis: 240px; }
+  .spec a { gap: 12px; }
+  .spec h3 { font-size: 18px; line-height: 24px; }
+  .specs-foot { display: block; margin-top: 24px; }
   .promo .wrap { flex-direction: column; align-items: stretch; gap: 20px; padding-top: 20px; padding-bottom: 32px; }
   .promo-pic { flex-basis: auto; width: 100%; height: auto; aspect-ratio: 1; order: 0 !important; }
   .promo h2 { font-size: 32px; line-height: 38px; }
@@ -674,4 +706,5 @@ ul, ol { padding: 0; list-style: none; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  .specs-track { scroll-behavior: auto; }
 }

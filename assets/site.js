@@ -59,6 +59,25 @@
     b.closest('.more').innerHTML = '';
   }));
 
+  // ---- спецпроекты на главной: стрелки листают ленту на ширину видимых карточек, на краях гаснут
+  $$('.specs').forEach(sec => {
+    const track = $('[data-specs]', sec), arrows = $$('.spec-arrow', sec);
+    const card = track && $('.spec', track);
+    if (!card) return;
+    const step = () => {
+      const cs = getComputedStyle(track), gap = parseFloat(cs.columnGap) || 0, w = card.offsetWidth + gap;
+      return Math.max(1, Math.floor((track.clientWidth - 2 * parseFloat(cs.paddingLeft) + gap) / w)) * w;
+    };
+    const sync = () => {
+      const max = track.scrollWidth - track.clientWidth - 2;
+      arrows.forEach(b => { b.disabled = b.dataset.dir < 0 ? track.scrollLeft <= 2 : track.scrollLeft >= max; });
+    };
+    arrows.forEach(b => b.addEventListener('click', () => track.scrollBy({ left: b.dataset.dir * step() })));
+    track.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  });
+
   const plural = (n, f) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? f[0] : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? f[1] : f[2]; };
 
   // ---- эксперты: поиск и переключатель

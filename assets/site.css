@@ -464,8 +464,10 @@ html, body { overflow-x: clip; }
 .footer .logo { color: var(--bg); }
 .footer-sub { display: grid; grid-template-columns: 510fr 730fr; gap: var(--gap); padding-bottom: 56px; }
 /* слоган в футере (02.12): места много, поэтому крупно и в строку рядом с лого */
-.footer-brand { display: flex; align-items: center; gap: 24px; padding-bottom: 56px; }
-.footer-tagline { font-family: var(--head); font-weight: 600; font-size: 32px; line-height: 40px; color: var(--bg); }
+/* слоган в футере (02.12, правка Анастасии): как в шапке — две строки Fira Sans Medium рядом с лого, только крупнее */
+.footer-brand { display: flex; align-items: center; gap: 20px; padding-bottom: 56px; }
+.footer-brand .logo svg { height: 64px; }
+.footer-tagline { font-family: var(--head); font-weight: 500; font-size: 22px; line-height: 28px; color: var(--bg); white-space: nowrap; }
 .footer-sub h2 { font-family: var(--head); font-weight: 600; font-size: 28px; line-height: 34px; }
 .footer-form { display: flex; gap: 10px; }
 .footer-form .field { flex: 1; background: var(--bg); }
@@ -696,8 +698,9 @@ html, body { overflow-x: clip; }
   .demo { padding-top: 24px; padding-bottom: 56px; }
 
   .footer { padding: 48px 0 48px; }
-  .footer-brand { gap: 16px; padding-bottom: 40px; }
-  .footer-tagline { font-size: 24px; line-height: 28px; }
+  .footer-brand { gap: 14px; padding-bottom: 40px; }
+  .footer-brand .logo svg { height: 48px; }
+  .footer-tagline { font-size: 18px; line-height: 22px; white-space: normal; }  /* на 320 px пусть лучше перенесется, чем вылезет за поле */
   .footer-sub { display: flex; flex-direction: column; gap: 16px; padding-bottom: 40px; }
   .footer-sub h2 { font-size: 24px; line-height: 30px; }
   .footer-form { flex-direction: column; }
@@ -732,8 +735,6 @@ html, body { overflow-x: clip; }
 }
 
 .toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); z-index: 60; padding: 12px 20px; border-radius: var(--r); background: var(--ink); color: var(--bg); font-size: 16px; line-height: 24px; box-shadow: 0 8px 24px rgba(30, 24, 56, .25); white-space: nowrap; }
-/* узкие телефоны: слоган в футере в две строки, а не в четыре */
-@media (max-width: 389px) { .footer-tagline { font-size: 20px; line-height: 24px; } }
 @media (max-width: 767px) { .toast { bottom: 84px; font-size: 14px; } .has-catfish .toast { bottom: 190px; } }
 
 @media (prefers-reduced-motion: reduce) {

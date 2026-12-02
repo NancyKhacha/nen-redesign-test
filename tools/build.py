@@ -202,7 +202,7 @@ def footer(tab=''):
     return f'''
 <footer class="footer">
   <div class="wrap">
-    <div class="footer-brand"><a class="logo" href="index.html" aria-label="НЭН, на главную">{LOGO}</a><p class="footer-tagline">Легендарное медиа для родителей с 2016</p></div>
+    <div class="footer-brand"><a class="logo" href="index.html" aria-label="НЭН, на главную">{LOGO}</a><p class="footer-tagline">Легендарное медиа<br>для родителей с 2016</p></div>
     <div class="footer-sub">
       <div><h2>Подпишитесь на нашу рассылку</h2></div>
       <div>

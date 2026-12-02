@@ -78,6 +78,33 @@
     sync();
   });
 
+  // ---- тест: вопросы по одному, после ответа — верно/неверно и пояснение, в конце результат по числу верных
+  const quiz = $('#quiz'), quizWrap = $('#quiz-wrap');
+  if (quiz && quizWrap) {
+    const qs = $$('.qz-q', quiz), total = qs.length, prog = $('.qz-progress', quiz), num = $('.qz-num b', quiz), bar = $('.qz-bar i', quiz), result = $('.qz-result', quiz);
+    let score = 0;
+    const top = () => quizWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const reset = () => { score = 0; qs.forEach(q => { q.classList.remove('answered'); $$('.qz-opt', q).forEach(o => { o.classList.remove('is-correct', 'is-wrong'); o.removeAttribute('aria-disabled'); }); $$('.qz-response', q).forEach(r => { r.hidden = true; }); $('.qz-next', q).hidden = true; }); };
+    const show = k => { qs.forEach((q, j) => { q.hidden = j !== k; }); prog.hidden = false; result.hidden = true; num.textContent = k + 1; bar.style.width = ((k + 1) / total * 100) + '%'; };
+    const finish = () => { qs.forEach(q => { q.hidden = true; }); prog.hidden = true; result.hidden = false; $('.qz-score b', result).textContent = score; $$('.qz-res', result).forEach(r => { r.hidden = !(score >= +r.dataset.min && score <= +r.dataset.max); }); top(); };
+    const start = () => { quizWrap.hidden = false; reset(); show(0); top(); };
+    $$('[data-quiz-start], [data-quiz-retry]').forEach(b => b.addEventListener('click', start));
+    qs.forEach((q, k) => {
+      const opts = $$('.qz-opt', q);
+      opts.forEach(o => o.addEventListener('click', () => {
+        if (q.classList.contains('answered')) return;
+        q.classList.add('answered');
+        const ok = o.dataset.correct === '1';
+        if (ok) score++;
+        o.classList.add(ok ? 'is-correct' : 'is-wrong');
+        opts.forEach(x => { if (x.dataset.correct === '1') x.classList.add('is-correct'); x.setAttribute('aria-disabled', 'true'); });
+        const r = $(`.qz-response[data-for="${o.dataset.i}"]`, q); if (r) r.hidden = false;
+        const next = $('.qz-next', q); next.hidden = false;
+      }));
+      $('.qz-next', q).addEventListener('click', () => { if (k + 1 < total) { show(k + 1); top(); } else finish(); });
+    });
+  }
+
   const plural = (n, f) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? f[0] : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? f[1] : f[2]; };
 
   // ---- эксперты: поиск и переключатель

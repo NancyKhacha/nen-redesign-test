@@ -64,10 +64,10 @@ SOC = [('tg', 'Telegram', 'https://t.me/net_etonorm'), ('vk', 'ВКонтакт�
 SOC_MORE = [('tiktok', 'TikTok', 'https://www.tiktok.com/@net_eto_normalno'), ('podcast', 'Apple Podcasts', 'https://podcasts.apple.com/ru/podcast/id1517870154'), ('ya-music', 'Яндекс Музыка', 'https://music.yandex.ru/album/11410033')]
 
 
-def share(label=True, cls=''):
+def share(label=True, cls='', text='Поделиться'):
     """«Поделиться» иконками (02.12): Telegram, ВКонтакте, скопировать ссылку. В конце статьи с подписью, в начале без нее."""
     ic = lambda key: '<svg viewBox="{}" fill="none" aria-hidden="true">{}</svg>'.format(*SOC_PATHS[key])
-    return (f'<div class="share{" " + cls if cls else ""}">' + ('<span class="caps">Поделиться</span>' if label else '')
+    return (f'<div class="share{" " + cls if cls else ""}">' + (f'<span class="caps">{text}</span>' if label else '')
             + f'<a href="#" data-stub aria-label="Поделиться в Telegram">{ic("tg")}</a>'
             + f'<a href="#" data-stub aria-label="Поделиться во ВКонтакте">{ic("vk")}</a>'
             + f'<a href="#" data-copy aria-label="Скопировать ссылку">{ICON["link_round"]}</a></div>')
@@ -105,7 +105,7 @@ def themes_links():
 
 def header(active=''):
     return f'''
-<div class="proto-note">Тестовая версия редизайна. Материалы настоящие, но карточки материалов ведут на одну статью-образец. Школа, приложение, клуб, тесты и проекты открывают настоящие страницы. <a href="elementy.html">Элементы статьи</a> · <a href="view.html">Макеты картинками</a></div>
+<div class="proto-note">Тестовая версия редизайна. Материалы настоящие, но карточки материалов ведут на одну статью-образец. Школа, приложение, клуб, тесты и проекты открывают настоящие страницы. <a href="elementy.html">Элементы статьи</a> · <a href="test.html">Тест</a> · <a href="view.html">Макеты картинками</a></div>
 <div class="ad ad-top"><span class="caps">Реклама · верхняя перетяжка · 100% × 200</span><small>Все страницы, над меню</small></div>
 <header class="header" id="header">
   <div class="wrap header-row">
@@ -620,7 +620,7 @@ def build_article():
     blocks.insert(i + 3, '''<div class="block post"><div class="post-who"><img src="assets/img/mama-heart.png" alt=""><span><strong>Нет, это нормально</strong>Telegram · 12 ноября</span></div><p>Спросили подписчиц, что они делают в три часа ночи, пока кормят. Самый частый ответ: «Читаю НЭН и понимаю, что я не одна». Второй по частоте: «Плачу». Оба ответа нормальные.</p><a class="link" href="#" data-stub>Открыть в Telegram</a></div>''')
     # врезка теста — в конце раздела о темных мыслях
     i = at(lambda b: b.startswith('<h2>Физика'))
-    blocks.insert(i, f'''<div class="block quiz"><div class="quiz-text"><span class="caps" style="color:var(--lilac-deep)">Тест</span><h4>Какой вы родитель в три часа ночи?</h4><p>Семь вопросов, две минуты.</p><a class="btn" href="{QUIZ}"{EXT}>Пройти тест</a></div><img src="assets/img/mama-confused.png" alt=""></div>''')
+    blocks.insert(i, f'''<div class="block quiz"><div class="quiz-text"><span class="caps" style="color:var(--lilac-deep)">Тест</span><h4>Какой вы родитель в три часа ночи?</h4><p>Семь вопросов, две минуты.</p><a class="btn" href="test.html">Пройти тест</a></div><img src="assets/img/mama-confused.png" alt=""></div>''')
     # картинка с подписью, H3 и H4 — в разделе «Физика боли и „мама для мамы“»
     i = at(lambda b: b.startswith('<h2>Физика'))
     blocks.insert(i + 2, f'''<figure class="block"><img src="{hm[24]['img']}" alt=""><figcaption class="caption">Недосып в первые месяцы копится неделями, и днем от него не спасают ни кофе, ни сериалы. Фото: архив НЭН</figcaption></figure>''')
@@ -729,7 +729,7 @@ def build_elements():
 <div class="block"><div class="video"><button type="button" aria-label="Смотреть видео" data-stub>{ICON['play']}</button></div><p class="caption">Подпись к видео: что в нем и откуда оно.</p></div>
 <div class="block post"><div class="post-who"><img src="{D['home'][7]['img']}" alt=""><span><strong>Название канала</strong>Telegram · 12 ноября</span></div><p>Текст поста в несколько строк. Встроенный пост выглядит одинаково для любой соцсети: автор, дата, текст и ссылка на оригинал.</p><a class="link" href="#" data-stub>Открыть в Telegram</a></div>
 <div class="block"><table class="table"><thead><tr><th>Возраст</th><th>Сон ночью</th><th>Сон днем</th></tr></thead><tbody><tr><td>0–3 месяца</td><td>8–9 часов</td><td>7–9 часов</td></tr><tr><td>4–12 месяцев</td><td>9–10 часов</td><td>4–5 часов</td></tr><tr><td>1–2 года</td><td>11 часов</td><td>2–3 часа</td></tr></tbody></table><p class="caption">Цифры в таблице условные.</p></div>
-<div class="block quiz"><div class="quiz-text"><span class="caps" style="color:var(--lilac-deep)">Тест</span><h4>Какой вы родитель в три часа ночи?</h4><p>Семь вопросов, две минуты.</p><a class="btn" href="{QUIZ}"{EXT}>Пройти тест</a></div><img src="assets/img/mama-confused.png" alt=""></div>
+<div class="block quiz"><div class="quiz-text"><span class="caps" style="color:var(--lilac-deep)">Тест</span><h4>Какой вы родитель в три часа ночи?</h4><p>Семь вопросов, две минуты.</p><a class="btn" href="test.html">Пройти тест</a></div><img src="assets/img/mama-confused.png" alt=""></div>
 <h2 id="h-faq">Частые вопросы</h2>
 <div class="block faq" itemscope itemtype="https://schema.org/FAQPage"><details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"><summary><span itemprop="name">Вопрос читателя, на который статья отвечает коротко?</span>{ICON['chev']}</summary><div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">Ответ набран обычным текстом статьи. Вопросы закрыты, пока читатель не нажмет: так длинный блок не раздвигает материал.</p></div></details><details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"><summary><span itemprop="name">Длинный вопрос в две строки, потому что редакция формулирует вопросы так, как их задают в поиске?</span>{ICON['chev']}</summary><div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">Заголовок вопроса переносится на вторую строку и не обрезается, стрелка остается справа у первой строки.</p></div></details><details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"><summary><span itemprop="name">Сколько вопросов может быть в блоке?</span>{ICON['chev']}</summary><div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">Сколько нужно редакции. В ответе могут стоять ссылки, списки и несколько абзацев.</p></div></details></div>
 <details class="block sources"><summary>Источники · 3{ICON['chev']}</summary><ul><li><a href="#" data-stub>Название исследования или статьи, издание, год</a></li><li><a href="#" data-stub>Название второго источника, организация, год</a></li><li><a href="#" data-stub>Название третьего источника, автор, год</a></li></ul></details>
@@ -743,5 +743,74 @@ def build_elements():
     page('elementy.html', 'Элементы статьи', body)
 
 
+# ---------- тест (02.12) ----------
+# Проба 208:720 (страница «Пробы» старого файла Фигмы), одобрена 02.12. Данные — тест «Какой вы пионер?» из архива
+# (data/quiz.json). Все вопросы, пояснения и результаты собираются в HTML сразу (типограф, без мигания),
+# а site.js показывает их по одному.
+def plural_q(n):
+    if n % 10 == 1 and n % 100 != 11:
+        return 'вопрос'
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return 'вопроса'
+    return 'вопросов'
+
+
+def build_test():
+    q = json.load(open(os.path.join(ROOT, 'data', 'quiz.json'), encoding='utf-8'))
+    n = len(q['questions'])
+    done = round(q['completions'] / 1000)
+    check = svg('<path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>', cls='icon i-ok')
+    cross = svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>', cls='icon i-no')
+    qs = ''
+    for k, qq in enumerate(q['questions']):
+        opts = ''.join(f'<button class="qz-opt" type="button" data-correct="{int(o["correct"])}" data-i="{j}"><span>{E(o["text"])}</span>{check}{cross}</button>'
+                       for j, o in enumerate(qq['options']))
+        resp = ''.join(f'<p class="qz-response" data-for="{j}" hidden>{E(o["response"])}</p>' for j, o in enumerate(qq['options']) if o['response'])
+        nxt = 'Узнать результат' if k == n - 1 else 'Следующий вопрос'
+        qs += (f'<section class="qz-q" data-q="{k}" hidden><h2 class="qz-question">{E(qq["text"])}</h2>'
+               f'<div class="qz-options">{opts}</div>{resp}<button class="btn qz-next" type="button" hidden>{nxt}</button></section>')
+    res = ''
+    for r in q['results']:
+        res += (f'<div class="qz-res" data-min="{r["min"]}" data-max="{r["max"]}" hidden><img src="{r["img"]}" alt="">'
+                f'<div class="qz-res-text"><h2>{E(r["title"])}</h2><p>{E(r["text"])}</p>{share(True, "", "Поделиться результатом")}'
+                '<button class="btn light" type="button" data-quiz-retry>Пройти еще раз</button></div></div>')
+    others = ''
+    for o in q['others']:
+        others += (f'<div class="tile-col"><article class="card f-32">'
+                   f'<a class="card-img" href="{o["url"]}"{EXT} tabindex="-1" aria-hidden="true"><img src="{o["img"]}" alt="" loading="lazy"></a>'
+                   f'<a class="tag" href="test.html">#тесты</a><h3><a href="{o["url"]}"{EXT}>{E(o["title"])}</a></h3>'
+                   f'<p class="lead">{o["n"]} {plural_q(o["n"])}</p></article></div>')
+    side = (f'<aside class="a-side" aria-label="Баннеры"><a class="side-banner" href="{SCHOOL}"{EXT}><img src="assets/img/mama-run.png" alt="">'
+            '<span class="caps">Школа НЭН</span><h4>Курс «Первый год»</h4><p>Одна строка о том, что получит родитель.</p>'
+            '<span class="btn">Посмотреть программу</span></a></aside>')
+    body = f"""<article class="qz-page">
+<div class="wrap a-first qz-start">
+  <figure class="a-cover"><img src="{q['cover']}" alt="" style="object-position:28% 50%"><figcaption>Иллюстрация: НЭН</figcaption></figure>
+  <div class="a-title">
+    <div class="a-title-top"><div class="a-tags"><a class="tag" href="test.html">#тесты</a></div><h1>{E(q['title'])}</h1><p class="a-lead">{E(q['intro'])}</p></div>
+    <div class="qz-go">
+      <div class="a-meta"><span class="qz-meta">{n} {plural_q(n)}<br>прошли {done} тыс. человек</span>{share(False, 'top')}</div>
+      <button class="btn" type="button" data-quiz-start>Начать тест</button>
+    </div>
+  </div>
+</div>
+<div class="wrap a-cols" id="quiz-wrap" hidden>
+  {side}
+  <div class="qz" id="quiz">
+    <div class="qz-progress"><span class="qz-num">Вопрос <b>1</b> из {n}</span><span class="qz-bar"><i></i></span></div>
+    {qs}
+    <section class="qz-result" hidden>
+      <span class="caps">Ваш результат</span>
+      <div class="qz-score"><b>0</b> из {n}</div>
+      {res}
+    </section>
+  </div>
+</div>
+</article>
+<section class="wrap qz-more"><h2>Другие тесты</h2></section>
+<section class="wrap tile qz-tile">{others}</section>"""
+    page('test.html', q['title'], body)
+
+
 if __name__ == '__main__':
-    build_home(); build_tag(); build_author(); build_experts(); build_expert(); build_projects(); build_search(); build_404(); build_article(); build_elements()
+    build_home(); build_tag(); build_author(); build_experts(); build_expert(); build_projects(); build_search(); build_404(); build_article(); build_elements(); build_test()

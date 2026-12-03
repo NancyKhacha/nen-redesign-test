@@ -256,7 +256,14 @@ html, body { overflow-x: clip; }
 .promo.lilac .caps { color: var(--ink); }
 .promo.lilac .promo-pic { background: var(--promo-a-pic); order: 2; }
 .promo.lilac .promo-text { flex: 1; }
+.promo.lilac h2 { font-size: 56px; line-height: 60px; }
 .promo.deep { background: var(--band); }
+/* промо после текста статьи: крупнее, картинка 300 */
+.promo.after { margin-top: 0; }
+.promo.after .wrap { gap: 140px; padding-top: 72px; padding-bottom: 72px; }
+.promo.after .promo-pic { flex-basis: 300px; height: 300px; }
+.promo.after h2 { font-size: 88px; line-height: 92px; }
+.promo.after p { font-size: 22px; line-height: 32px; }
 .promo.deep .caps { color: var(--caps-onband); }
 .promo.deep .promo-pic { background: var(--band-pic); }
 
@@ -391,6 +398,10 @@ html, body { overflow-x: clip; }
 .prose { font-size: 20px; line-height: 32px; min-width: 0; }
 .prose > * + * { margin-top: 28px; }
 .prose > .big { font-weight: 500; font-size: 24px; line-height: 36px; }
+/* отступ после абзаца выбирает редактор в админке: S — обычный (28), M, L, XL. Соседние отступы не складываются, берется больший. */
+.prose > p.m-m { margin-bottom: 40px; }
+.prose > p.m-l { margin-bottom: 56px; }
+.prose > p.m-xl { margin-bottom: 72px; }
 .prose h2 { font-family: var(--head); font-weight: 700; font-size: 32px; line-height: 40px; margin-top: 72px; }
 .prose h3 { font-family: var(--head); font-weight: 600; font-size: 26px; line-height: 32px; margin-top: 56px; }
 .prose h3 + * { margin-top: 16px; }
@@ -585,7 +596,9 @@ html, body { overflow-x: clip; }
   .qz-res { grid-template-columns: minmax(0, 290px) minmax(0, 1fr); }
   .person-text h1 { font-size: 40px; line-height: 46px; }
   .promo .wrap { gap: 48px; }
-  .promo h2 { font-size: 48px; line-height: 54px; }
+  .promo h2, .promo.lilac h2 { font-size: 48px; line-height: 54px; }
+  .promo.after h2 { font-size: 56px; line-height: 60px; }
+  .promo.after .wrap { gap: 48px; }
   .specs h2 { font-size: 40px; line-height: 44px; }
   .promo-pic { flex-basis: 300px; height: 300px; }
   .experts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -608,8 +621,9 @@ html, body { overflow-x: clip; }
   .tile { gap: 24px; }
   .card h3, .result h3 { font-size: 20px; line-height: 26px; }
   .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .promo h2 { font-size: 36px; line-height: 42px; }
-  .promo-pic { flex-basis: 260px; height: 260px; }
+  .promo h2, .promo.lilac h2 { font-size: 36px; line-height: 42px; }
+  .promo.after h2 { font-size: 48px; line-height: 52px; }
+  .promo-pic, .promo.after .promo-pic { flex-basis: 260px; height: 260px; }
   .person { grid-template-columns: 216px minmax(0, 1fr); }
   .person-photo { width: 216px; height: 216px; }
   .notfound h1 { font-size: 40px; line-height: 46px; }
@@ -707,8 +721,15 @@ html, body { overflow-x: clip; }
   .specs-foot { margin-top: 24px; }
   .promo .wrap { flex-direction: column; align-items: stretch; gap: 20px; padding-top: 20px; padding-bottom: 32px; }
   .promo-pic { flex: none; width: 100%; height: auto; aspect-ratio: 1; order: 0 !important; }
-  .promo h2 { font-size: 32px; line-height: 38px; }
-  .promo p { font-size: 18px; line-height: 28px; }
+  .promo h2, .promo.lilac h2 { font-weight: 700; font-size: 28px; line-height: 34px; }
+  .promo p { font-size: 16px; line-height: 24px; }
+  .promo.after .wrap { gap: 16px; padding-top: 24px; padding-bottom: 32px; }
+  .promo.after .promo-pic { flex: none; height: auto; }
+  .promo.after h2 { font-weight: 800; font-size: 44px; line-height: 46px; }
+  .promo.after p { font-size: 18px; line-height: 28px; }
+  .prose > p.m-m { margin-bottom: 28px; }
+  .prose > p.m-l { margin-bottom: 40px; }
+  .prose > p.m-xl { margin-bottom: 56px; }
   .promo-text { gap: 12px; }
 
   .page-head, .search-head { padding-top: 32px; gap: 12px; }

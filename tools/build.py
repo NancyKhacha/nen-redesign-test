@@ -52,7 +52,7 @@ TAIL = '<svg class="tail" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-
 # хвостик не должен растягиваться: рисуем линию фоном и уголок отдельным svg
 TAIL = '<span class="tail" aria-hidden="true"></span>'
 
-LOGO = open(os.path.expanduser('~/Documents/Claude/nen-redesign/materials/logo-nen.svg'), encoding='utf-8').read()
+LOGO = open(os.path.join(ROOT, 'assets', 'logo-nen.svg'), encoding='utf-8').read()
 LOGO = re.sub(r'fill="#[0-9A-Fa-f]{6}"', 'fill="currentColor"', LOGO)
 LOGO = re.sub(r'<svg ', '<svg aria-hidden="true" ', LOGO, count=1)
 
@@ -578,7 +578,9 @@ def article_body(a):
             if el.name == 'p':
                 txt = clean_inline(el)
                 if txt:
-                    out.append(f'<p class="{"big" if "large" in cls else ""}">{txt}</p>'.replace(' class=""', ''))
+                    gap = next((c[7:] for c in cls if c in ('margin_m', 'margin_l', 'margin_xl')), '')
+                    pc = ' '.join(x for x in ('big' if 'large' in cls else '', 'm-' + gap if gap else '') if x)
+                    out.append(f'<p class="{pc}">{txt}</p>'.replace(' class=""', ''))
             elif el.name in ('h2', 'h3', 'h4'):
                 out.append(f'<{el.name}>{clean_inline(el)}</{el.name}>')
             elif el.name in ('ul', 'ol'):
@@ -719,7 +721,7 @@ def build_article():
   </div>
 </div>
 </article>
-{promo('deep', 'Приложение НЭН', 'Хотите еще?', 'Одна строка о продукте: приложение для родителей.', 'Скачать приложение', 'assets/img/mama-car.png').replace('class="promo deep"', 'class="promo deep" style="margin-top:0"')}
+{promo('deep', 'Приложение НЭН', 'Хотите еще?', 'Одна строка о продукте: приложение для родителей.', 'Скачать приложение', 'assets/img/mama-car.png').replace('class="promo deep"', 'class="promo deep after"')}
 <section class="wrap feed-next"><span class="tail"></span><span class="caps">Читайте дальше · лента подгружает материалы по тому же тегу</span>
   <a class="a-first" href="{ART}">
     <figure class="a-cover"><img src="{nxt['img']}" alt=""></figure>
@@ -739,7 +741,8 @@ def build_elements():
 <p>Обычный абзац статьи со <a href="#" data-stub>ссылкой внутри текста</a>. На этой странице собраны все элементы, из которых редактор собирает материал. Наведите курсор на ссылки, кнопки и карточки: они реагируют.</p>
 <details class="block toc" open><summary>Содержание{ICON['chev']}</summary><ol><li><a href="#h-2">Заголовок второго уровня</a></li><li><a href="#h-faq">Частые вопросы</a></li><li><a href="#h-native">Нативный материал</a></li></ol></details>
 <h2 id="h-2">Заголовок второго уровня</h2>
-<p>Обычный абзац после заголовка второго уровня.</p>
+<p class="m-l">Обычный абзац после заголовка второго уровня. После него редактор поставил большой отступ (L): расстояние до следующего абзаца больше обычного.</p>
+<p>Отступ после абзаца редактор выбирает в админке: S — обычный, M, L и XL — больше.</p>
 <h3>Заголовок третьего уровня</h3>
 <p>Абзац стоит ближе к своему заголовку, чем к предыдущему тексту.</p>
 <h4>Заголовок четвертого уровня</h4>

@@ -598,7 +598,7 @@ def article_body(a):
                 t = el.find(class_='title')
                 im = el.find('img')
                 rel = D['tag'][0]
-                out.append(f'<a class="block related" href="{ART}"><img src="{rel["img"]}" alt=""><div><span class="caps">По теме</span><h4>{E(t.get_text(strip=True) if t else rel["title"])}</h4></div></a>')
+                out.append(f'<a class="block related" href="{ART}"><img src="{rel["img"]}" alt=""><div><span class="caps">По теме</span><h4>{E(t.get_text(strip=True) if t else rel["title"])}</h4><p class="lead">{E(rel["lead"])}</p></div></a>')
             elif el.name == 'hr':
                 out.append(RULE)
             elif el.name == 'div' and 'more-read' in cls:
@@ -753,7 +753,7 @@ def build_elements():
 <div class="block equote" id="citata-eksperta"><blockquote>Цитата эксперта набрана акцентным шрифтом, без плашки, без фотографии и без кавычек-значков. Под текстом стоит наш разделитель в зеркальном виде: уголок слева ведет к имени и подписи.</blockquote><span class="tail"></span><div class="quote-who"><a href="ekspert.html"><strong>{E(ex['name'])}</strong></a><span class="role">{E(ex['role'])}</span></div></div>
 <div class="block quote"><blockquote>Цитата без автора: прямая речь героя или фраза из письма читательницы. Она стоит на светлой плашке.</blockquote></div>
 <div class="block expert-inline"><span class="tail"></span><div class="quote-who"><img src="{ex['img']}" alt=""><div><a href="ekspert.html"><strong>{E(ex['name'])}</strong></a><span class="role">{E(ex['role'])}. Карточка эксперта: над ней разделитель, имя ведет на страницу эксперта.</span></div></div></div>
-<a class="block related" href="{ART}"><img src="{D['tag'][2]['img']}" alt=""><div><span class="caps">По теме</span><h4>{E(D['tag'][2]['title'])}</h4></div></a>
+<a class="block related" href="{ART}"><img src="{D['tag'][2]['img']}" alt=""><div><span class="caps">По теме</span><h4>{E(D['tag'][2]['title'])}</h4><p class="lead">{E(D['tag'][2]['lead'])}</p></div></a>
 {more_read([m['title'] for m in D['tag'][3:6]])}
 <p>Абзац перед разделителем. Редактор ставит разделитель между частями текста, когда заголовок не нужен.</p>
 {RULE}

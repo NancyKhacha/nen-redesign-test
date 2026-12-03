@@ -355,14 +355,14 @@ SPECS = [
 
 
 def specs_block():
-    cards = ''.join(f'<li class="spec"><a href="{u}"{EXT}><span class="spec-img"><img src="assets/img/spec/{s}.jpg" alt="" loading="lazy" width="600" height="900"></span><h3>{E(t)}</h3></a></li>' for s, t, u in SPECS)
+    cards = ''.join(f'<li class="spec"><a href="{u}"{EXT} title="{E(t)}"><span class="spec-img"><img src="assets/img/spec/{s}.jpg" alt="" loading="lazy" width="600" height="900"></span><h3>{E(t)}</h3></a></li>' for s, t, u in SPECS)
     btn = f'<a class="btn" href="{SPECS_URL}"{EXT}>Все спецпроекты</a>'
     arrows = (f'<button class="spec-arrow" type="button" data-dir="-1" aria-label="Предыдущие спецпроекты" disabled>{ICON["arrow_left"]}</button>'
               f'<button class="spec-arrow" type="button" data-dir="1" aria-label="Следующие спецпроекты">{ICON["arrow_right"]}</button>')
     return f'''<section class="specs" aria-labelledby="specs-h">
   <div class="wrap specs-head">
     <div><span class="caps">Спецпроекты НЭН</span><h2 id="specs-h">Не только читать</h2></div>
-    <div class="specs-nav">{btn}{arrows}</div>
+    <div class="specs-nav">{arrows}</div>
   </div>
   <ul class="specs-track" data-specs>{cards}</ul>
   <div class="wrap specs-foot">{btn}</div>

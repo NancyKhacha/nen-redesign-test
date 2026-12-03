@@ -546,6 +546,15 @@ def clean_inline(node):
     return node.decode_contents().strip()
 
 
+RULE = '<div class="block rule"><span class="tail"></span></div>'
+
+
+def more_read(titles):
+    """Блок админки «Еще почитать по теме»: надзаголовок и ссылки на материалы через линию."""
+    return ('<div class="block moreread"><span class="caps">Еще почитать по теме</span>'
+            + ''.join(f'<a href="{ART}">{E(t)}</a>' for t in titles) + '</div>')
+
+
 def article_body(a):
     soup = BeautifulSoup(a['html'], 'html.parser')
     root = soup
@@ -554,7 +563,7 @@ def article_body(a):
 
     def flush():
         if plate:
-            out.append('<div class="block keyphrase"><span class="tail"></span>' + ' '.join(plate) + '</div>')
+            out.append('<div class="block keyphrase"><span class="tail"></span>' + ''.join(f'<p>{x}</p>' for x in plate) + '</div>')
             plate.clear()
 
     def walk(node):
@@ -590,6 +599,12 @@ def article_body(a):
                 im = el.find('img')
                 rel = D['tag'][0]
                 out.append(f'<a class="block related" href="{ART}"><img src="{rel["img"]}" alt=""><div><span class="caps">По теме</span><h4>{E(t.get_text(strip=True) if t else rel["title"])}</h4></div></a>')
+            elif el.name == 'hr':
+                out.append(RULE)
+            elif el.name == 'div' and 'more-read' in cls:
+                links = [(a.get_text(' ', strip=True)) for a in el.find_all('a')]
+                if links:
+                    out.append(more_read(links))
             elif el.name == 'div' and 'blockquote' in cls:
                 bq = el.find('blockquote')
                 txt = bq.get_text(' ', strip=True) if bq else ''
@@ -600,6 +615,8 @@ def article_body(a):
 
     walk(root)
     flush()
+    # разделитель не ставится парой: если следом идет врезка со своим разделителем, линию редактора пропускаем
+    out = [b for i, b in enumerate(out) if not (b == RULE and (i + 1 == len(out) or 'class="tail"' in out[i + 1][:90] or out[i + 1] == RULE))]
     return out
 
 
@@ -656,6 +673,7 @@ def build_article():
          'Если плохое настроение держится больше двух недель, вы перестали радоваться всему, а не только ночам, или появились мысли, что ребенку будет лучше без вас, обратитесь к врачу или психологу сразу. Послеродовая депрессия лечится, и просить помощи нормально.'),
     ]
     qa = ''.join(f'''<details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"><summary><span itemprop="name">{E(q)}</span>{ICON['chev']}</summary><div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">{E(ans)}</p></div></details>''' for q, ans in faq)
+    blocks.append(more_read([m['title'] for m in D['tag'][3:6]]))
     blocks.append('<h2 id="h-faq">Частые вопросы</h2>')
     blocks.append(f'<div class="block faq" itemscope itemtype="https://schema.org/FAQPage">{qa}</div>')
     blocks.append(f'''<details class="block sources"><summary>Источники · 3{ICON['chev']}</summary><ul><li><a href="#" data-stub>Название исследования о сне младенцев, журнал, год</a></li><li><a href="#" data-stub>Рекомендации о послеродовой депрессии, организация, год</a></li><li><a href="#" data-stub>Книга о материнской усталости, автор, год</a></li></ul></details>''')
@@ -726,15 +744,20 @@ def build_elements():
 <p>Абзац стоит ближе к своему заголовку, чем к предыдущему тексту.</p>
 <h4>Заголовок четвертого уровня</h4>
 <p>Короткая подтема внутри раздела.</p>
-<div class="block keyphrase"><span class="tail"></span>Ключевая фраза: главная мысль раздела, набранная крупно. Над ней стоит наш разделитель с уголком.</div>
+<div class="block keyphrase"><span class="tail"></span><p>Ключевая фраза: главная мысль раздела, набранная крупно. Над ней стоит наш разделитель с уголком. В админке это параграф с подложкой.</p></div>
 <ul><li>Маркированный список: первый пункт.</li><li>Второй пункт, чуть длиннее, чтобы было видно перенос строки внутри пункта списка.</li><li>Третий пункт.</li></ul>
 <ol><li>Нумерованный список: первый шаг.</li><li>Второй шаг.</li><li>Третий шаг.</li></ol>
+<ul class="check"><li class="done">Чеклист: выполненный пункт.</li><li class="done">Второй пункт, длиннее, чтобы было видно перенос строки внутри пункта чеклиста.</li><li>Пункт без галочки.</li></ul>
 <div class="block factoid"><div><div class="num">85%</div></div><p>Фактоид: крупно только цифра, рядом пояснение.</p></div>
 <div class="block factoid"><div><div class="num">2,5</div><div class="unit">млн</div></div><p>Если у цифры есть единица или сокращение, они стоят отдельной строкой под цифрой.</p></div>
 <div class="block equote" id="citata-eksperta"><blockquote>Цитата эксперта набрана акцентным шрифтом, без плашки, без фотографии и без кавычек-значков. Под текстом стоит наш разделитель в зеркальном виде: уголок слева ведет к имени и подписи.</blockquote><span class="tail"></span><div class="quote-who"><a href="ekspert.html"><strong>{E(ex['name'])}</strong></a><span class="role">{E(ex['role'])}</span></div></div>
 <div class="block quote"><blockquote>Цитата без автора: прямая речь героя или фраза из письма читательницы. Она стоит на светлой плашке.</blockquote></div>
 <div class="block expert-inline"><span class="tail"></span><div class="quote-who"><img src="{ex['img']}" alt=""><div><a href="ekspert.html"><strong>{E(ex['name'])}</strong></a><span class="role">{E(ex['role'])}. Карточка эксперта: над ней разделитель, имя ведет на страницу эксперта.</span></div></div></div>
 <a class="block related" href="{ART}"><img src="{D['tag'][2]['img']}" alt=""><div><span class="caps">По теме</span><h4>{E(D['tag'][2]['title'])}</h4></div></a>
+{more_read([m['title'] for m in D['tag'][3:6]])}
+<p>Абзац перед разделителем. Редактор ставит разделитель между частями текста, когда заголовок не нужен.</p>
+{RULE}
+<p>Абзац после разделителя: это та же наша линия с уголком реплики.</p>
 <figure class="block"><img src="{D['home'][6]['img']}" alt=""><figcaption class="caption">Подпись к картинке: что на ней и кто автор. Фото: имя фотографа / источник</figcaption></figure>
 <div class="block"><div class="gallery">{''.join(f'<img src="{i}" alt="">' for i in g)}</div><p class="caption">Галерея листается вбок. Подпись к кадру и счетчик: 1 из 4</p></div>
 <div class="block"><div class="video"><button type="button" aria-label="Смотреть видео" data-stub>{ICON['play']}</button></div><p class="caption">Подпись к видео: что в нем и откуда оно.</p></div>

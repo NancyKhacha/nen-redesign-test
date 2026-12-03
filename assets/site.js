@@ -2,6 +2,21 @@
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // плавная прокрутка только если в системе не включено «уменьшить движение»
+  const smooth = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+  // ---- примерка палитры (03.12): новая по умолчанию, прежняя для сравнения; выбор запоминается
+  $$('[data-palette-switch]').forEach(b => {
+    const root = document.documentElement;
+    const label = () => { b.textContent = root.dataset.palette === 'old' ? 'Показать новую палитру' : 'Показать прежнюю палитру'; };
+    label();
+    b.addEventListener('click', () => {
+      const old = root.dataset.palette === 'old';
+      if (old) delete root.dataset.palette; else root.dataset.palette = 'old';
+      try { localStorage.setItem('nen-palette', old ? 'new' : 'old'); } catch (e) {}
+      label();
+    });
+  });
 
   // ---- оглавление: на телефоне свернуто, на десктопе раскрыто
   if (window.matchMedia('(max-width: 767px)').matches) document.querySelectorAll('.toc').forEach(d => { d.open = false; });
@@ -14,16 +29,23 @@
     menu.style.top = bottom + 'px';
     menu.style.maxHeight = 'calc(100vh - ' + bottom + 'px)';
   };
+  let lastBurger = null;
   const setMenu = (open) => {
+    const was = document.body.classList.contains('menu-open');
     document.body.classList.toggle('menu-open', open);
     document.body.classList.toggle('locked', open);
     burgers.forEach(b => {
       b.setAttribute('aria-expanded', open);
       b.setAttribute('aria-label', open ? 'Закрыть меню' : 'Меню');
     });
-    if (open) placeMenu();
+    $$('main, .footer').forEach(el => { el.inert = open; });
+    if (open) {
+      placeMenu();
+      const first = $$('a, input, summary', menu).find(el => el.offsetParent);
+      if (first) first.focus({ preventScroll: true });
+    } else if (was && lastBurger) lastBurger.focus({ preventScroll: true });
   };
-  burgers.forEach(b => b.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open'))));
+  burgers.forEach(b => b.addEventListener('click', () => { lastBurger = b; setMenu(!document.body.classList.contains('menu-open')); }));
   $$('[data-close-menu]').forEach(el => el.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
   window.addEventListener('resize', () => { if (document.body.classList.contains('menu-open')) placeMenu(); });
@@ -55,7 +77,7 @@
   // ---- «Показать еще»
   $$('[data-more]').forEach(b => b.addEventListener('click', () => {
     const t = document.getElementById(b.dataset.more);
-    if (t) { t.hidden = false; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    if (t) { t.hidden = false; t.scrollIntoView({ behavior: smooth, block: 'start' }); }
     b.closest('.more').innerHTML = '';
   }));
 
@@ -72,7 +94,7 @@
       const max = track.scrollWidth - track.clientWidth - 2;
       arrows.forEach(b => { b.disabled = b.dataset.dir < 0 ? track.scrollLeft <= 2 : track.scrollLeft >= max; });
     };
-    arrows.forEach(b => b.addEventListener('click', () => track.scrollBy({ left: b.dataset.dir * step() })));
+    arrows.forEach(b => b.addEventListener('click', () => track.scrollBy({ left: b.dataset.dir * step(), behavior: smooth })));
     track.addEventListener('scroll', sync, { passive: true });
     window.addEventListener('resize', sync);
     sync();
@@ -83,11 +105,13 @@
   if (quiz && quizWrap) {
     const qs = $$('.qz-q', quiz), total = qs.length, prog = $('.qz-progress', quiz), num = $('.qz-num b', quiz), bar = $('.qz-bar i', quiz), result = $('.qz-result', quiz);
     let score = 0;
-    const top = () => quizWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const top = () => quizWrap.scrollIntoView({ behavior: smooth, block: 'start' });
+    const live = $('#qz-live', quiz);
     const reset = () => { score = 0; qs.forEach(q => { q.classList.remove('answered'); $$('.qz-opt', q).forEach(o => { o.classList.remove('is-correct', 'is-wrong'); o.removeAttribute('aria-disabled'); }); $$('.qz-response', q).forEach(r => { r.hidden = true; }); $('.qz-next', q).hidden = true; }); };
-    const show = k => { qs.forEach((q, j) => { q.hidden = j !== k; }); prog.hidden = false; result.hidden = true; num.textContent = k + 1; bar.style.width = ((k + 1) / total * 100) + '%'; };
-    const finish = () => { qs.forEach(q => { q.hidden = true; }); prog.hidden = true; result.hidden = false; $('.qz-score b', result).textContent = score; $$('.qz-res', result).forEach(r => { r.hidden = !(score >= +r.dataset.min && score <= +r.dataset.max); }); top(); };
+    const show = k => { qs.forEach((q, j) => { q.hidden = j !== k; }); prog.hidden = false; result.hidden = true; num.textContent = k + 1; bar.style.width = ((k + 1) / total * 100) + '%'; live.textContent = ''; $('.qz-question', qs[k]).focus({ preventScroll: true }); };
+    const finish = () => { qs.forEach(q => { q.hidden = true; }); prog.hidden = true; result.hidden = false; $('.qz-score b', result).textContent = score; $$('.qz-res', result).forEach(r => { r.hidden = !(score >= +r.dataset.min && score <= +r.dataset.max); }); $('#qz-result-h', result).focus({ preventScroll: true }); top(); };
     const start = () => { quizWrap.hidden = false; reset(); show(0); top(); };
+    const txt = el => el ? el.textContent.trim() : '';
     $$('[data-quiz-start], [data-quiz-retry]').forEach(b => b.addEventListener('click', start));
     qs.forEach((q, k) => {
       const opts = $$('.qz-opt', q);
@@ -99,6 +123,9 @@
         o.classList.add(ok ? 'is-correct' : 'is-wrong');
         opts.forEach(x => { if (x.dataset.correct === '1') x.classList.add('is-correct'); x.setAttribute('aria-disabled', 'true'); });
         const r = $(`.qz-response[data-for="${o.dataset.i}"]`, q); if (r) r.hidden = false;
+        // верно или неверно — не только цветом: текст для экранных дикторов
+        const right = opts.find(x => x.dataset.correct === '1');
+        live.textContent = (ok ? 'Верно. ' : 'Неверно. Правильный ответ: ' + txt(right) + '. ') + txt(r);
         const next = $('.qz-next', q); next.hidden = false;
       }));
       $('.qz-next', q).addEventListener('click', () => { if (k + 1 < total) { show(k + 1); top(); } else finish(); });
@@ -137,19 +164,29 @@
     const input = $('#q'), count = $('#search-count'), nothing = $('#nothing');
     const hint = count.textContent;
     const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const run = (text) => {
-      const s = text.trim().toLowerCase();
-      results.innerHTML = '';
-      nothing.hidden = true;
-      if (!s) { count.textContent = hint; return; }
-      const stem = s.length > 4 ? s.slice(0, -2) : s;
-      const found = window.SEARCH_INDEX.filter(m => (m.t + ' ' + m.l + ' ' + m.g).toLowerCase().includes(stem));
-      if (!found.length) { count.textContent = ''; nothing.hidden = false; return; }
-      count.textContent = (found.length === 1 ? 'Нашелся ' : 'Нашлось ') + found.length + ' ' + plural(found.length, ['материал', 'материала', 'материалов']);
-      results.innerHTML = found.slice(0, 20).map(m => `<article class="result">
+    const more = $('#results-more');
+    const norm = t => t.replace(/\u00a0/g, ' ').toLowerCase();
+    const card = m => `<article class="result">
   <a class="card-img" href="statya.html" tabindex="-1" aria-hidden="true"><img src="${m.i}" alt="" loading="lazy"></a>
   <div class="result-text"><a class="tag" href="tema.html">#${esc(m.g)}</a><h3><a href="statya.html">${esc(m.t)}</a></h3><p class="lead">${esc(m.l)}</p>${m.d ? `<p class="date">${m.d}</p>` : ''}</div>
-</article>`).join('');
+</article>`;
+    let found = [], shown = 0;
+    const page = () => {
+      results.insertAdjacentHTML('beforeend', found.slice(shown, shown + 20).map(card).join(''));
+      shown = Math.min(found.length, shown + 20);
+      more.hidden = shown >= found.length;
+    };
+    more.querySelector('button').addEventListener('click', page);
+    const run = (text) => {
+      const s = norm(text.trim());
+      results.innerHTML = '';
+      nothing.hidden = true; more.hidden = true; found = []; shown = 0;
+      if (!s) { count.textContent = hint; return; }
+      const stem = s.length > 4 ? s.slice(0, -2) : s;
+      found = window.SEARCH_INDEX.filter(m => norm(m.t + ' ' + m.l + ' ' + m.g).includes(stem));
+      if (!found.length) { count.textContent = ''; nothing.hidden = false; return; }
+      count.textContent = (found.length === 1 ? 'Нашелся ' : 'Нашлось ') + found.length + ' ' + plural(found.length, ['материал', 'материала', 'материалов']);
+      page();
     };
     const q0 = new URLSearchParams(location.search).get('q') || '';
     input.value = q0;

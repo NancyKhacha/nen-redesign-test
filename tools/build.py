@@ -43,10 +43,10 @@ ICON = {
     'widget': svg(f'<rect x="13.5" y="11.5" width="8" height="10" rx="2.5" {S}/><rect x="2" y="2.5" width="8" height="10" rx="2.5" {S}/><rect x="13.5" y="2.5" width="8" height="6" rx="2.5" {S}/><rect x="2" y="15.5" width="8" height="6" rx="2.5" {S}/>'),
     'chev': svg(f'<path d="M5 8l7 8 7-8" {SR}/>'),
     # круглая, как иконки соцсетей: ссылка-цепочка светлым по темному кругу
-    'link_round': '<svg viewBox="0 0 25 24" fill="none" aria-hidden="true"><circle cx="12.5" cy="12" r="12" fill="currentColor"/><path d="M11.4 13.6a3 3 0 0 0 4.24 0l2.12-2.12a3 3 0 0 0-4.24-4.24l-.7.7M13.6 10.4a3 3 0 0 0-4.24 0l-2.12 2.12a3 3 0 0 0 4.24 4.24l.7-.7" stroke="#FAF8FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    'link_round': '<svg viewBox="0 0 25 24" fill="none" aria-hidden="true"><circle cx="12.5" cy="12" r="12" fill="currentColor"/><path d="M11.4 13.6a3 3 0 0 0 4.24 0l2.12-2.12a3 3 0 0 0-4.24-4.24l-.7.7M13.6 10.4a3 3 0 0 0-4.24 0l-2.12 2.12a3 3 0 0 0 4.24 4.24l.7-.7" style="stroke:var(--bg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     'arrow_left': svg(f'<path d="M20 12H4M4 12L10 6M4 12L10 18" {SR}/>'),
     'arrow_right': svg(f'<path d="M4 12H20M20 12L14 6M20 12L14 18" {SR}/>'),
-    'play': '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 4l16 10L8 24z" fill="#1E1838"/></svg>',
+    'play': '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 4l16 10L8 24z" fill="currentColor"/></svg>',
 }
 TAIL = '<svg class="tail" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2H950 l7 8 l7 -8 H1000" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 # хвостик не должен растягиваться: рисуем линию фоном и уголок отдельным svg
@@ -105,7 +105,7 @@ def themes_links():
 
 def header(active=''):
     return f'''
-<div class="proto-note">Тестовая версия редизайна. Материалы настоящие, но карточки материалов ведут на одну статью-образец. Школа, приложение, клуб, тесты и проекты открывают настоящие страницы. <a href="elementy.html">Элементы статьи</a> · <a href="test.html">Тест</a> · <a href="view.html">Макеты картинками</a></div>
+<div class="proto-note">Тестовая версия редизайна. Материалы настоящие, но карточки материалов ведут на одну статью-образец. Школа, приложение, клуб, тесты и проекты открывают настоящие страницы. <a href="elementy.html">Элементы статьи</a> · <a href="test.html">Тест</a> · <button type="button" class="palette-switch" data-palette-switch>Показать прежнюю палитру</button></div>
 <div class="ad ad-top"><span class="caps">Реклама · верхняя перетяжка · 100% × 200</span><small>Все страницы, над меню</small></div>
 <header class="header" id="header">
   <div class="wrap header-row">
@@ -234,6 +234,17 @@ RE_SHORT = re.compile(r'(?<![\w\-])(?!(?:же|ли|бы|ль)(?!\w))(' + SHORT +
 RE_DASH = re.compile(r' (—|–)')
 RE_NUM = re.compile(r'(\d) (?=[а-яёa-z%‰])', re.I)
 RE_PART = re.compile(r' (же|ли|бы|ль)(?=[\s.,!?…:;»)]|$)', re.I)
+RE_RANGE = re.compile(r'(?<=\d)-(?=\d)')
+
+
+def tg(s):
+    """Типограф для одной строки: висячие предлоги, тире, число с единицей, частицы, диапазон чисел через тире."""
+    n = RE_SHORT.sub(lambda m: m.group(1) + NBSP, s)
+    n = RE_SHORT.sub(lambda m: m.group(1) + NBSP, n)  # второй проход: «и в доме», «а не»
+    n = RE_DASH.sub(NBSP + r'\1', n)
+    n = RE_NUM.sub(r'\1' + NBSP, n)
+    n = RE_PART.sub(NBSP + r'\1', n)
+    return RE_RANGE.sub('–', n)
 
 
 def typograf(doc):
@@ -245,11 +256,7 @@ def typograf(doc):
         if node.parent.name in ('script', 'style', 'code', 'pre', 'textarea') or not node.strip():
             continue
         s = str(node)
-        n = RE_SHORT.sub(lambda m: m.group(1) + NBSP, s)
-        n = RE_SHORT.sub(lambda m: m.group(1) + NBSP, n)  # второй проход: «и в доме», «а не»
-        n = RE_DASH.sub(NBSP + r'\1', n)
-        n = RE_NUM.sub(r'\1' + NBSP, n)
-        n = RE_PART.sub(NBSP + r'\1', n)
+        n = tg(s)
         if n != s:
             node.replace_with(n)
     return str(soup)
@@ -267,6 +274,7 @@ def page(name, title, body, tab='', cls='', catfish=True):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
+<script>try{{var p=new URLSearchParams(location.search).get('palette');if(p)localStorage.setItem('nen-palette',p);if(localStorage.getItem('nen-palette')==='old')document.documentElement.dataset.palette='old'}}catch(e){{}}</script>
 </head>
 <body class="{cls}{' has-catfish' if catfish else ''}">
 {header()}
@@ -373,11 +381,12 @@ def build_home():
   <div class="first-col">{card(h[1], '32', 'text-first')}{card(h[2], '11', 'text-first')}</div>
   <div class="first-col">{card(h[3], '11', 'text-first')}{card(h[4], '32', 'text-first')}</div>
 </section>'''
-    body = '<div class="ad ad-mobile-top"><span class="caps">Реклама · Mobile Top · 300 × 250</span><small>Между меню и первым материалом</small></div>'
+    body = '<h1 class="vh">НЭН — легендарное медиа для родителей</h1>'
+    body += '<div class="ad ad-mobile-top"><span class="caps">Реклама · Mobile Top · 300 × 250</span><small>Между меню и первым материалом</small></div>'
     body += first
     body += specs_block()  # 02.12: место большого баннера под первым экраном отдано спецпроектам
     body += tile(h[5:14], 0, wide=(3,))  # проба 02.12: одна карточка с широкой картинкой, сравнить с соседними
-    body += promo('lilac', 'Проект НЭН', 'Имена для ребенка: каталог со значениями и подбором', '1592 имени для мальчиков и девочек.', 'Подобрать имя', 'assets/img/mama-heart.png')
+    body += promo('lilac', 'Спецпроект НЭН', 'Имена для ребенка: каталог со значениями и подбором', '1592 имени для мальчиков и девочек.', 'Подобрать имя', 'assets/img/mama-heart.png')
     body += tile(h[14:23], 1)
     body += promo('deep', 'Приложение НЭН', 'Приложение для родителей', 'Одна строка о том, что получит родитель.', 'Скачать приложение', 'assets/img/mama-car.png')
     body += tile(h[23:32], 2)
@@ -496,14 +505,15 @@ def build_search():
         if m['slug'] in seen:
             continue
         seen.add(m['slug'])
-        idx.append({'t': m['title'], 'l': m['lead'], 'g': m['tag'], 'i': m['img'], 'd': date_ru(m['date'])})
+        idx.append({'t': tg(m['title']), 'l': tg(m['lead']), 'g': tg(m['tag']), 'i': m['img'], 'd': tg(date_ru(m['date']))})
     themes = ''.join(f'<a class="link" href="tema.html">{t}</a>' for t in THEMES[:-1])
     body = f'''<div class="wrap">
 <div class="search-head"><h1>Поиск</h1>
   <form class="search-form" action="poisk.html" role="search"><label class="field">{ICON['search']}<input type="search" name="q" id="q" placeholder="Поиск по НЭН" aria-label="Поиск по НЭН" autocomplete="off"></label><button class="btn" type="submit">Найти</button></form>
-  <p class="search-count" id="search-count">Введите слово, например «подростки» или «сон». В тестовой версии поиск идет по {len(idx)} материалам.</p>
+  <p class="search-count" id="search-count">Введите слово, например «подростки» или «школа». В тестовой версии поиск идет по {len(idx)} материалам.</p>
 </div>
 <div class="results" id="results"></div>
+<div class="more" id="results-more" hidden style="padding-top:0"><button class="link" type="button">Показать еще</button></div>
 <div class="nothing" id="nothing" hidden><img src="assets/img/mama-confused.png" alt=""><h2>Ничего не нашлось</h2><p>Проверьте, нет ли опечатки, или попробуйте другое слово. А можно зайти через темы:</p><div class="nothing-themes">{themes}</div></div>
 </div>
 <script>window.SEARCH_INDEX = {json.dumps(idx, ensure_ascii=False)};</script>'''
@@ -620,7 +630,7 @@ def build_article():
     blocks.insert(i + 3, '''<div class="block post"><div class="post-who"><img src="assets/img/mama-heart.png" alt=""><span><strong>Нет, это нормально</strong>Telegram · 12 ноября</span></div><p>Спросили подписчиц, что они делают в три часа ночи, пока кормят. Самый частый ответ: «Читаю НЭН и понимаю, что я не одна». Второй по частоте: «Плачу». Оба ответа нормальные.</p><a class="link" href="#" data-stub>Открыть в Telegram</a></div>''')
     # врезка теста — в конце раздела о темных мыслях
     i = at(lambda b: b.startswith('<h2>Физика'))
-    blocks.insert(i, f'''<div class="block quiz"><div class="quiz-text"><span class="caps" style="color:var(--lilac-deep)">Тест</span><h4>Какой вы родитель в три часа ночи?</h4><p>Семь вопросов, две минуты.</p><a class="btn" href="test.html">Пройти тест</a></div><img src="assets/img/mama-confused.png" alt=""></div>''')
+    blocks.insert(i, f'''<div class="block quiz"><div class="quiz-text"><span class="caps">Тест</span><h4>Какой вы родитель в три часа ночи?</h4><p>Семь вопросов, две минуты.</p><a class="btn" href="test.html">Пройти тест</a></div><img src="assets/img/mama-confused.png" alt=""></div>''')
     # картинка с подписью, H3 и H4 — в разделе «Физика боли и „мама для мамы“»
     i = at(lambda b: b.startswith('<h2>Физика'))
     blocks.insert(i + 2, f'''<figure class="block"><img src="{hm[24]['img']}" alt=""><figcaption class="caption">Недосып в первые месяцы копится неделями, и днем от него не спасают ни кофе, ни сериалы. Фото: архив НЭН</figcaption></figure>''')
@@ -674,7 +684,7 @@ def build_article():
   <div class="a-title">
     <div class="a-title-top"><div class="a-tags">{tags}</div><h1>{E(a['title'])}</h1><p class="a-lead">{E(a['lead'])}</p></div>
     <div class="a-meta">
-      <a class="a-author" href="#" data-stub><span><strong>{E(a['author'] or 'Редакция')}</strong>{date_ru(a['date'])} · обновлено 2 декабря 2026 · читать 9 минут</span></a>
+      <a class="a-author" href="avtor.html"><span><strong>{E(a['author'] or 'Редакция')}</strong>{date_ru(a['date'])} · обновлено 2 декабря 2026 · читать 9 минут</span></a>
       {share(False, 'top')}
     </div>
   </div>
@@ -705,7 +715,8 @@ def build_elements():
     ex = next(x for x in D['experts'] if x['img'] and x['count'] >= 5)
     g = [m['img'] for m in D['home'][5:9]]
     body = f'''<div class="wrap"><div class="demo prose">
-<p class="admark"><span class="caps" style="color:var(--lilac-deep)">Партнерский материал</span><br>Реклама. ООО «Название рекламодателя», ИНН 0000000000. erid: XXXXXXXXXXXX</p>
+<h1 class="vh">Элементы статьи</h1>
+<p class="admark"><span class="caps" style="color:var(--accent)">Партнерский материал</span><br>Реклама. ООО «Название рекламодателя», ИНН 0000000000. erid: XXXXXXXXXXXX</p>
 <p class="big">Крупный абзац. Им набирают лид в начале статьи и вступление к разделу: два-три предложения, которые читатель должен увидеть первыми.</p>
 <p>Обычный абзац статьи со <a href="#" data-stub>ссылкой внутри текста</a>. На этой странице собраны все элементы, из которых редактор собирает материал. Наведите курсор на ссылки, кнопки и карточки: они реагируют.</p>
 <details class="block toc" open><summary>Содержание{ICON['chev']}</summary><ol><li><a href="#h-2">Заголовок второго уровня</a></li><li><a href="#h-faq">Частые вопросы</a></li><li><a href="#h-native">Нативный материал</a></li></ol></details>
@@ -729,15 +740,15 @@ def build_elements():
 <div class="block"><div class="video"><button type="button" aria-label="Смотреть видео" data-stub>{ICON['play']}</button></div><p class="caption">Подпись к видео: что в нем и откуда оно.</p></div>
 <div class="block post"><div class="post-who"><img src="{D['home'][7]['img']}" alt=""><span><strong>Название канала</strong>Telegram · 12 ноября</span></div><p>Текст поста в несколько строк. Встроенный пост выглядит одинаково для любой соцсети: автор, дата, текст и ссылка на оригинал.</p><a class="link" href="#" data-stub>Открыть в Telegram</a></div>
 <div class="block"><table class="table"><thead><tr><th>Возраст</th><th>Сон ночью</th><th>Сон днем</th></tr></thead><tbody><tr><td>0–3 месяца</td><td>8–9 часов</td><td>7–9 часов</td></tr><tr><td>4–12 месяцев</td><td>9–10 часов</td><td>4–5 часов</td></tr><tr><td>1–2 года</td><td>11 часов</td><td>2–3 часа</td></tr></tbody></table><p class="caption">Цифры в таблице условные.</p></div>
-<div class="block quiz"><div class="quiz-text"><span class="caps" style="color:var(--lilac-deep)">Тест</span><h4>Какой вы родитель в три часа ночи?</h4><p>Семь вопросов, две минуты.</p><a class="btn" href="test.html">Пройти тест</a></div><img src="assets/img/mama-confused.png" alt=""></div>
+<div class="block quiz"><div class="quiz-text"><span class="caps">Тест</span><h4>Какой вы родитель в три часа ночи?</h4><p>Семь вопросов, две минуты.</p><a class="btn" href="test.html">Пройти тест</a></div><img src="assets/img/mama-confused.png" alt=""></div>
 <h2 id="h-faq">Частые вопросы</h2>
 <div class="block faq" itemscope itemtype="https://schema.org/FAQPage"><details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"><summary><span itemprop="name">Вопрос читателя, на который статья отвечает коротко?</span>{ICON['chev']}</summary><div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">Ответ набран обычным текстом статьи. Вопросы закрыты, пока читатель не нажмет: так длинный блок не раздвигает материал.</p></div></details><details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"><summary><span itemprop="name">Длинный вопрос в две строки, потому что редакция формулирует вопросы так, как их задают в поиске?</span>{ICON['chev']}</summary><div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">Заголовок вопроса переносится на вторую строку и не обрезается, стрелка остается справа у первой строки.</p></div></details><details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"><summary><span itemprop="name">Сколько вопросов может быть в блоке?</span>{ICON['chev']}</summary><div class="answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text">Сколько нужно редакции. В ответе могут стоять ссылки, списки и несколько абзацев.</p></div></details></div>
 <details class="block sources"><summary>Источники · 3{ICON['chev']}</summary><ul><li><a href="#" data-stub>Название исследования или статьи, издание, год</a></li><li><a href="#" data-stub>Название второго источника, организация, год</a></li><li><a href="#" data-stub>Название третьего источника, автор, год</a></li></ul></details>
 <h2 class="demo-title" id="h-native">Нативный материал</h2>
 <p>Нативный материал собирается из тех же элементов. Меняются только цвета плашек и кнопок под брендбук клиента.</p>
 <div class="block partner"><span class="caps">Плашка партнера · наши цвета</span><h4>Заголовок плашки партнера</h4><p>Текст плашки в две-три строки о продукте клиента.</p><a class="btn" href="#" data-stub>Кнопка</a></div>
-<div class="block partner" style="--plate:#E8F1FF;--plate-text:#0E1B3D;--plate-btn:#1F5BFF;--plate-btn-text:#fff"><span class="caps" style="color:inherit">Бренд А</span><h4>Те же элементы в цветах бренда</h4><p>Текст плашки в две-три строки о продукте клиента.</p><a class="btn" href="#" data-stub>Кнопка в цвете бренда</a></div>
-<div class="block partner" style="--plate:#FFF1D6;--plate-text:#3B2400;--plate-btn:#FF7A00;--plate-btn-text:#1E1838"><span class="caps" style="color:inherit">Бренд Б</span><h4>И еще один бренд</h4><p>Текст плашки в две-три строки о продукте клиента.</p><a class="btn" href="#" data-stub>Кнопка в цвете бренда</a></div>
+<div class="block partner" style="--brand-plate:#E8F1FF;--brand-text:#0E1B3D;--brand-btn:#1F5BFF;--brand-btn-text:#fff"><span class="caps" style="color:inherit">Бренд А</span><h4>Те же элементы в цветах бренда</h4><p>Текст плашки в две-три строки о продукте клиента.</p><a class="btn" href="#" data-stub>Кнопка в цвете бренда</a></div>
+<div class="block partner" style="--brand-plate:#FFF1D6;--brand-text:#3B2400;--brand-btn:#FF7A00;--brand-btn-text:#1E1838"><span class="caps" style="color:inherit">Бренд Б</span><h4>И еще один бренд</h4><p>Текст плашки в две-три строки о продукте клиента.</p><a class="btn" href="#" data-stub>Кнопка в цвете бренда</a></div>
 <div class="notes"><p>* Принадлежит компании Meta, которая признана экстремистской организацией и запрещена в России.</p><p>** Организация признана нежелательной, ее деятельность в России запрещена.</p><p>Материал впервые опубликован 14 марта 2023 года и обновлен 30 ноября 2026 года.</p></div>
 </div></div>'''
     page('elementy.html', 'Элементы статьи', body)
@@ -766,7 +777,7 @@ def build_test():
                        for j, o in enumerate(qq['options']))
         resp = ''.join(f'<p class="qz-response" data-for="{j}" hidden>{E(o["response"])}</p>' for j, o in enumerate(qq['options']) if o['response'])
         nxt = 'Узнать результат' if k == n - 1 else 'Следующий вопрос'
-        qs += (f'<section class="qz-q" data-q="{k}" hidden><h2 class="qz-question">{E(qq["text"])}</h2>'
+        qs += (f'<section class="qz-q" data-q="{k}" hidden><h2 class="qz-question" tabindex="-1">{E(qq["text"])}</h2>'
                f'<div class="qz-options">{opts}</div>{resp}<button class="btn qz-next" type="button" hidden>{nxt}</button></section>')
     res = ''
     for r in q['results']:
@@ -796,10 +807,11 @@ def build_test():
 <div class="wrap a-cols" id="quiz-wrap" hidden>
   {side}
   <div class="qz" id="quiz">
+    <p class="vh" id="qz-live" aria-live="polite"></p>
     <div class="qz-progress"><span class="qz-num">Вопрос <b>1</b> из {n}</span><span class="qz-bar"><i></i></span></div>
     {qs}
     <section class="qz-result" hidden>
-      <span class="caps">Ваш результат</span>
+      <span class="caps" id="qz-result-h" tabindex="-1">Ваш результат</span>
       <div class="qz-score"><b>0</b> из {n}</div>
       {res}
     </section>
@@ -808,7 +820,7 @@ def build_test():
 </article>
 <section class="wrap qz-more"><h2>Другие тесты</h2></section>
 <section class="wrap tile qz-tile">{others}</section>"""
-    page('test.html', q['title'], body)
+    page('test.html', q['title'], body, catfish=False)
 
 
 if __name__ == '__main__':

@@ -14,15 +14,21 @@
   --divider: #CDB7EB;        /* линии: лаванда */
   --accent: #8052CD;         /* фиолетовый: теги, ссылки, цифры */
   --mark: #8052CD;           /* маркеры, разделитель-реплика, стрелки раскрывашек */
-  --btn-bg: #8052CD;         /* основная кнопка на светлом */
-  --btn-text: #F9F7F1;
-  --btn-hover: #6E47B0;
-  --btn2-bg: #E44B99;        /* вторая настраиваемая кнопка: малиновый */
-  --btn2-text: #211934;
+  /* кнопки — только акцентные цвета (третья колонка палитры); фоны и плашки — из основной гаммы (вторая колонка) */
+  --btn-bg: #6A70D7;         /* основная кнопка на светлом: индиго */
+  --btn-text: #FFFFFF;
+  --btn-hover: #595FC6;
+  --btn2-bg: #E44B99;        /* вторая настраиваемая кнопка: малиновый, текст белый */
+  --btn2-text: #FFFFFF;
   --btn2-hover: #D43C8A;
-  --ondark-btn-bg: #D3EEFF;  /* кнопка на темном и на фиолетовом: небесный */
-  --ondark-btn-text: #211934;
-  --ondark-btn-hover: #B9E0FB;
+  --ondark-btn-bg: #E44B99;  /* кнопка на темном и на фиолетовом: малиновый */
+  --ondark-btn-text: #FFFFFF;
+  --ondark-btn-hover: #D43C8A;
+  --btn-light-bg: #FAE4E7;   /* спокойная кнопка: розовое молоко */
+  --btn-light-hover: #F3CDD5;
+  --btn-dark-bg: #6A70D7;    /* кнопка на лавандовом баннере: индиго */
+  --btn-dark-hover: #595FC6;
+  --btn-dark-text: #FFFFFF;
   --caps-ondark: #D3EEFF;    /* надзаголовок на темном */
   --caps-onband: #F9F7F1;    /* надзаголовок на фиолетовом */
   --band: #8052CD;           /* лента спецпроектов, баннер приложения */
@@ -33,8 +39,10 @@
   --promo-a-pic: #8052CD;
   --ok-bg: #8052CD;          /* тест: верно */
   --ok-text: #F9F7F1;
-  --no-bg: #D5A1DB;          /* тест: неверно, сиренево-розовый */
-  --no-text: #211934;
+  --no-bg: transparent;      /* тест: неверно — малиновая обводка и малиновый крестик */
+  --no-text: #2A2141;
+  --no-border: #E44B99;
+  --no-icon: #E44B99;
   --badge-club: #D3EEFF;
   --footer-hover: #D3EEFF;
   --note-bg: #D3EEFF;
@@ -55,7 +63,8 @@ html[data-palette="old"] {
   --caps-ondark: #C3E650; --caps-onband: #C3E650;
   --band: #6236D6; --band-pic: #9B6DF2; --pic-bg: #6236D6;
   --promo-a-bg: #9B6DF2; --promo-a-title: #FAF8FF; --promo-a-pic: #6236D6;
-  --ok-bg: #C3E650; --ok-text: #1E1838; --no-bg: #FF8DB9; --no-text: #1E1838;
+  --ok-bg: #C3E650; --ok-text: #1E1838; --no-bg: #FF8DB9; --no-text: #1E1838; --no-border: transparent; --no-icon: #1E1838;
+  --btn-light-bg: #DFD8FB; --btn-light-hover: #C9BAF7; --btn-dark-bg: #1E1838; --btn-dark-hover: #2F2757; --btn-dark-text: #FAF8FF;
   --badge-club: #C3E650; --footer-hover: #C3E650; --note-bg: #C3E650; --focus: #6236D6;
 }
 
@@ -133,10 +142,10 @@ html, body { overflow-x: clip; }
 .btn:active { transform: translateY(1px); }
 .btn.pink { background: var(--btn2-bg); color: var(--btn2-text); }
 .btn.pink:hover { background: var(--btn2-hover); }
-.btn.light { background: var(--plate); color: var(--ink); }
-.btn.light:hover { background: var(--plate-hover); }
-.btn.dark { background: var(--dark); color: var(--bg); }
-.btn.dark:hover { background: var(--dark-hover); }
+.btn.light { background: var(--btn-light-bg); color: var(--ink); }
+.btn.light:hover { background: var(--btn-light-hover); }
+.btn.dark { background: var(--btn-dark-bg); color: var(--btn-dark-text); }
+.btn.dark:hover { background: var(--btn-dark-hover); }
 .btn svg { width: 24px; height: 24px; flex: none; }
 
 .link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color .15s; }
@@ -437,7 +446,7 @@ html, body { overflow-x: clip; }
 .partner { border-radius: var(--r); padding: 32px 40px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; background: var(--brand-plate, var(--plate)); color: var(--brand-text, var(--ink)); }
 .partner h4 { margin: 0; font-family: var(--head); font-weight: 700; font-size: 28px; line-height: 34px; }
 .partner p { font-size: 16px; line-height: 26px; }
-.partner .btn { background: var(--brand-btn, var(--dark)); color: var(--brand-btn-text, var(--bg)); margin-top: 4px; }  /* в наших цветах кнопка темная, как в переменных Фигмы */
+.partner .btn { background: var(--brand-btn, var(--btn-dark-bg)); color: var(--brand-btn-text, var(--btn-dark-text)); margin-top: 4px; }
 .partner .btn:hover { filter: brightness(.93); }
 .gallery { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
 .gallery img { flex: 0 0 620px; width: 620px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r); scroll-snap-align: start; }
@@ -853,7 +862,8 @@ html, body { overflow-x: clip; }
 .qz-q.answered .qz-opt:not(.is-correct):not(.is-wrong) { opacity: .45; }
 .qz-opt.is-correct { background: var(--ok-bg); color: var(--ok-text); }
 .qz-opt.is-correct .i-ok { display: block; }
-.qz-opt.is-wrong { background: var(--no-bg); color: var(--no-text); }
+.qz-opt.is-wrong { background: var(--no-bg); color: var(--no-text); box-shadow: inset 0 0 0 2px var(--no-border); }
+.qz-opt.is-wrong .i-no { color: var(--no-icon); }
 .qz-opt.is-wrong .i-no { display: block; }
 .qz-response { margin: 0 0 24px; font-size: 20px; line-height: 32px; }
 .qz-result .caps { display: block; }

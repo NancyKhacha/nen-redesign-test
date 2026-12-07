@@ -318,7 +318,7 @@ a.pg-arrow:hover { background: var(--plate); }
 .spec-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
 .spec a:hover .spec-img img { transform: scale(1.04); }
 /* у проекта нет вертикальной обложки: название на плашке, как в витрине проектов */
-.spec-text { display: flex; align-items: flex-end; width: 100%; height: 100%; padding: 20px; color: var(--ink); font-family: var(--head); font-weight: 800; font-size: 32px; line-height: 36px; }
+.spec-text { display: flex; align-items: flex-end; width: 100%; height: 100%; padding: 20px; color: var(--ink); font-family: var(--head); font-weight: 800; font-size: 28px; line-height: 32px; hyphens: auto; overflow-wrap: anywhere; }
 /* единственное место, где заголовок обрезается (решение Анастасии 03.12): в ленте не больше трех строк */
 .spec h3 { font-family: var(--head); font-weight: 600; font-size: 22px; line-height: 28px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .specs-foot { margin-top: 40px; }  /* кнопка «Все спецпроекты» под лентой и на десктопе (03.12) */
@@ -747,7 +747,7 @@ a.pg-arrow:hover { background: var(--plate); }
   .spec { flex-basis: 240px; }
   .spec a { gap: 12px; }
   .spec h3 { font-size: 18px; line-height: 24px; }
-  .spec-text { padding: 16px; font-size: 28px; line-height: 32px; }
+  .spec-text { padding: 16px; font-size: 24px; line-height: 28px; }
   .specs-foot { margin-top: 24px; }
   .promo .wrap { flex-direction: column; align-items: stretch; gap: 20px; padding-top: 20px; padding-bottom: 32px; }
   .promo-pic { flex: none; width: 100%; height: auto; aspect-ratio: 1; order: 0 !important; }

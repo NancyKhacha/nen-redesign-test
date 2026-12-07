@@ -193,9 +193,9 @@ def footer(tab=''):
             href = FOOT_URL.get(l, 'tema.html')
             lis += f'<li><a href="{href}"{EXT if href.startswith("http") else ""}>{l}</a></li>'
         cols += f'<div><span class="caps">{title}</span><ul>{lis}</ul></div>'
-    # таб-бар телефона (v9; 01.12 поиск и меню поменяны местами: Поиск · Школа · Игры · Приложение · Меню; у «Игр» театральные маски)
+    # таб-бар телефона (v9; 01.12 поиск и меню поменяны местами: Поиск · Школа · Проекты · Приложение · Меню; 07.12 «Игры» переименованы в «Проекты», иконка пока прежняя — театральные маски)
     tabs = [('poisk.html', 'Поиск', ICON['search'], 'search'), (SCHOOL, 'Школа', ICON['school'], 'school'),
-            ('proekty.html', 'Игры', ICON['masks'], 'games'), (APP, 'Приложение', ICON['widget'], 'app')]
+            ('proekty.html', 'Проекты', ICON['masks'], 'games'), (APP, 'Приложение', ICON['widget'], 'app')]
     burger = '<button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu">' + ICON['burger'] + ICON['close'] + 'Меню</button>'
     cur = ' aria-current="page"'  # вне f-строки: обратный слеш внутри нее не работает в Python 3.9 на лаптопе
     tb = ''.join(f'<a href="{h}"{" data-stub" if h == "#" else EXT if h.startswith("http") else ""}{cur if k == tab else ""}>{ic}{n}</a>' for h, n, ic, k in tabs) + burger
@@ -359,23 +359,37 @@ SPECS = [
 ]
 
 
-# ---------- игры на главной (07.12) ----------
+# ---------- проекты НЭН на главной (07.12) ----------
 # Такая же лента, как у спецпроектов. Стоит через две перебивки своими продуктами после нее.
-# Вертикальной обложки 2:3 пока нет у двух игр: у одной стоит обрезанная картинка опенграфа, у другой — название на плашке.
-GAMES_URL = 'proekty.html'
-GAMES = [
-    ('Помоги маме прийти в себя', 'https://n-e-n.ru/zabotnik/', 'assets/img/spec/zabotnik.jpg'),
-    ('Родительство. Пробная версия', 'https://n-e-n.ru/parenting-game/', 'assets/img/p-game.jpg'),
-    ('Индекс первоклассника', 'https://n-e-n.ru/pervoklassnik/', None),
+# Сначала это были только игры; Анастасия решила играми ленту не называть: в ней все проекты под маркой НЭН
+# (игры, имена, книги, кино, подкаст и остальное с витрины). Первые три карточки отвечают заголовку.
+# Вертикальной обложки 2:3 почти ни у кого нет. Где есть картинка опенграфа, она обрезана (pos — какую часть показать).
+# Где картинки нет, на плашке стоит название проекта, а под плашкой — что это такое.
+# Запись: (подпись под карточкой, ссылка, картинка или None, название на плашке, object-position).
+PROJECTS_URL = 'proekty.html'
+PROJECTS_RAIL = [
+    ('Помоги маме прийти в себя', 'https://n-e-n.ru/zabotnik/', 'assets/img/spec/zabotnik.jpg', None, None),
+    ('Каталог имен со значениями и подбором', 'https://n-e-n.ru/imena/', None, 'Имена', None),
+    ('Что посмотреть с детьми', 'https://n-e-n.ru/kino/', 'assets/img/p-kino.jpg', None, None),
+    ('Игра: соберите ребенка в школу на один бюджет', 'https://n-e-n.ru/pervoklassnik/', None, 'Индекс первоклассника', None),
+    ('Родительство. Пробная версия', 'https://n-e-n.ru/parenting-game/', 'assets/img/p-game.jpg', None, '86% 50%'),
+    ('Что почитать с детьми', 'https://n-e-n.ru/knigi/', None, 'Книги', None),
+    ('Тру-крайм-подкаст «Нет, это ненормально»', 'https://n-e-n.ru/net-eto-nenorm-truecrime-podcast/', 'assets/img/p-podcast.jpg', None, '100% 50%'),
+    ('Акварельная раскраска онлайн', 'https://n-e-n.ru/aquarelle/', None, 'Раскраски', None),
+    ('Хватит бить детей', 'https://n-e-n.ru/nasilie/', 'assets/img/p-nasilie.jpg', None, None),
+    ('Анонимная стена, где родители выговариваются', 'https://n-e-n.ru/cry/', None, 'Нытошная', None),
+    ('Машина времени к десятилетию НЭН', 'https://n-e-n.ru/10-years/', None, 'НЭН 10 лет', None),
 ]
 
 
 def rail(rid, caps, title, items, btn, what):
     # Лента карточек 2:3: на телефоне свайп, на десктопе стрелки (скрыты, если все карточки помещаются в ширину).
-    # items: (название, ссылка, картинка или None); what — слово для подписей стрелок.
+    # items: (подпись, ссылка, картинка или None[, название на плашке, object-position]); what — слово для подписей стрелок.
     cards = ''
-    for t, u, pic in items:
-        cover = f'<img src="{pic}" alt="" loading="lazy" width="600" height="900">' if pic else f'<span class="spec-text">{E(t)}</span>'
+    for t, u, pic, *rest in items:
+        plate, pos = (rest + [None, None])[:2]
+        style = f' style="object-position:{pos}"' if pos else ''
+        cover = f'<img src="{pic}" alt="" loading="lazy" width="600" height="900"{style}>' if pic else f'<span class="spec-text" lang="ru">{E(plate or t)}</span>'
         cards += f'<li class="spec"><a href="{u}"{EXT} title="{E(t)}"><span class="spec-img">{cover}</span><h3>{E(t)}</h3></a></li>'
     arrows = (f'<button class="spec-arrow" type="button" data-dir="-1" aria-label="Предыдущие {what}" disabled>{ICON["arrow_left"]}</button>'
               f'<button class="spec-arrow" type="button" data-dir="1" aria-label="Следующие {what}">{ICON["arrow_right"]}</button>')
@@ -394,8 +408,8 @@ def specs_block():
     return rail('specs', 'Спецпроекты НЭН', 'Не только читать', items, f'<a class="btn" href="{SPECS_URL}"{EXT}>Все спецпроекты</a>', 'спецпроекты')
 
 
-def games_block():
-    return rail('games', 'Игры НЭН', 'Поиграем?', GAMES, f'<a class="btn" href="{GAMES_URL}">Все игры</a>', 'игры')
+def projects_block():
+    return rail('projects', 'Проекты НЭН', 'Поиграть, выбрать имя, найти кино', PROJECTS_RAIL, f'<a class="btn" href="{PROJECTS_URL}">Все проекты</a>', 'проекты')
 
 
 # ---------- пагинация (07.12) ----------
@@ -465,7 +479,7 @@ def build_home():
     body += tile(h[14:23], 1)
     body += promo('deep', 'Приложение НЭН', 'Приложение для родителей', 'Одна строка о том, что получит родитель.', 'Скачать приложение', 'assets/img/mama-car.png')
     body += tile(h[23:32], 2)
-    body += games_block()  # 07.12: через две перебивки своими продуктами после спецпроектов
+    body += projects_block()  # 07.12: через две перебивки своими продуктами после спецпроектов
     body += tile(D['tag'][:9], 0)
     body += '<div class="feed-end"></div>'  # 07.12: «Показать еще» и пагинации на главной нет, она длинная
     page('index.html', 'Главная', body, tab='home')

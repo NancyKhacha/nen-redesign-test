@@ -375,7 +375,7 @@ SPECS = [
 # Запись: (подпись под карточкой, ссылка, картинка или None, название на плашке, object-position).
 PROJECTS_URL = 'proekty.html'
 PROJECTS_RAIL = [
-    ('Игра «Родительство»: сохраните сон, деньги или кукуху', 'https://n-e-n.ru/parenting-game/', 'assets/img/p-game.jpg', None, '86% 50%'),
+    ('Игра «Родительство. Пробная версия»', 'https://n-e-n.ru/parenting-game/', 'assets/img/p-game.jpg', None, '86% 50%'),
     ('Как назвать ребенка: 1592 имени', 'https://n-e-n.ru/imena/', 'assets/img/proj/imena.jpg', None, None),
     ('Что посмотреть с детьми', 'https://n-e-n.ru/kino/', 'assets/img/p-kino.jpg', None, None),
     ('Игра «Индекс первоклассника». Спойлер: дорого', 'https://n-e-n.ru/pervoklassnik/', 'assets/img/proj/pervoklassnik.jpg', None, None),

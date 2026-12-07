@@ -293,10 +293,15 @@ def page(name, title, body, tab='', cls='', catfish=True):
 ART = 'statya.html'
 
 
-def card(m, fmt='32', extra='', lead=True):
+def card(m, fmt='32', extra='', lead=True, mob='n', rule=True):
+    # mob — вид карточки на телефоне (плитка Анастасии, 07.12): 'n' — узкая картинка 3:2 над тегом и заголовком;
+    # 's' — тег и заголовок на всю ширину, под ними подводка и квадрат справа.
+    # rule — разделитель-реплика над карточкой, виден только на телефоне. Ставится между двумя соседними
+    # материалами; у первой карточки после шапки страницы, баннера или ленты его нет.
     tag = f'<a class="tag" href="tema.html">#{E(m["tag"])}</a>'
-    return f'''<article class="card f-{fmt} {extra}">
-  <a class="card-img" href="{ART}" tabindex="-1" aria-hidden="true"><img src="{m['img']}" alt="" loading="lazy"></a>
+    tail = '<span class="tail card-tail" aria-hidden="true"></span>' if rule else ''
+    return f'''<article class="card f-{fmt} m-{mob} {extra}">
+  {tail}<a class="card-img" href="{ART}" tabindex="-1" aria-hidden="true"><img src="{m['img']}" alt="" loading="lazy"></a>
   {tag}
   <h3><a href="{ART}">{E(m['title'])}</a></h3>
   {f'<p class="lead">{E(m["lead"])}</p>' if lead and m['lead'] else ''}
@@ -308,12 +313,12 @@ PATTERNS = [
     [['11', '34', '32'], ['32', '11', '32'], ['34', '32', '11']],
     [['32', '34', '11'], ['11', '32', '32'], ['32', '11', '34']],
 ]
-MOBILE = ['', 'b', 'b', '', 'b', '', 'b', 'b', '']
+# Телефон: одна карточка с узкой картинкой, за ней три с квадратом, и снова (07.12). На телефоне карточки идут
+# по колонкам сверху вниз, поэтому порядок здесь — порядок на экране.
+MOBILE = ['n', 's', 's', 's', 'n', 's', 's', 's', 'n']
 
 
-def tile(items, pattern=0, cls='', hidden=False, wide=()):
-    # wide: номера карточек, у которых на телефоне картинка на всю ширину (проба 02.12 по замечанию сотрудницы:
-    # квадрат одной карточки и узкая картинка следующей стоят рядом, и непонятно, где чья)
+def tile(items, pattern=0, cls=''):
     pat = PATTERNS[pattern % 3]
     cols = ''
     for c in range(3):
@@ -321,9 +326,9 @@ def tile(items, pattern=0, cls='', hidden=False, wide=()):
         for r in range(3):
             i = c * 3 + r
             if i < len(items):
-                cs += card(items[i], pat[c][r], (MOBILE[i] + ' wide').strip() if i in wide else MOBILE[i])
+                cs += card(items[i], pat[c][r], mob=MOBILE[i], rule=i > 0)
         cols += f'<div class="tile-col">{cs}</div>'
-    return f'<section class="wrap tile {cls}"{" hidden" if hidden else ""}>{cols}</section>'
+    return f'<section class="wrap tile {cls}">{cols}</section>'
 
 
 def promo(kind, label, title, text, btn, pic):
@@ -354,14 +359,29 @@ SPECS = [
 ]
 
 
-def specs_block():
-    cards = ''.join(f'<li class="spec"><a href="{u}"{EXT} title="{E(t)}"><span class="spec-img"><img src="assets/img/spec/{s}.jpg" alt="" loading="lazy" width="600" height="900"></span><h3>{E(t)}</h3></a></li>' for s, t, u in SPECS)
-    btn = f'<a class="btn" href="{SPECS_URL}"{EXT}>Все спецпроекты</a>'
-    arrows = (f'<button class="spec-arrow" type="button" data-dir="-1" aria-label="Предыдущие спецпроекты" disabled>{ICON["arrow_left"]}</button>'
-              f'<button class="spec-arrow" type="button" data-dir="1" aria-label="Следующие спецпроекты">{ICON["arrow_right"]}</button>')
-    return f'''<section class="specs" aria-labelledby="specs-h">
+# ---------- игры на главной (07.12) ----------
+# Такая же лента, как у спецпроектов. Стоит через две перебивки своими продуктами после нее.
+# Вертикальной обложки 2:3 пока нет у двух игр: у одной стоит обрезанная картинка опенграфа, у другой — название на плашке.
+GAMES_URL = 'proekty.html'
+GAMES = [
+    ('Помоги маме прийти в себя', 'https://n-e-n.ru/zabotnik/', 'assets/img/spec/zabotnik.jpg'),
+    ('Родительство. Пробная версия', 'https://n-e-n.ru/parenting-game/', 'assets/img/p-game.jpg'),
+    ('Индекс первоклассника', 'https://n-e-n.ru/pervoklassnik/', None),
+]
+
+
+def rail(rid, caps, title, items, btn, what):
+    # Лента карточек 2:3: на телефоне свайп, на десктопе стрелки (скрыты, если все карточки помещаются в ширину).
+    # items: (название, ссылка, картинка или None); what — слово для подписей стрелок.
+    cards = ''
+    for t, u, pic in items:
+        cover = f'<img src="{pic}" alt="" loading="lazy" width="600" height="900">' if pic else f'<span class="spec-text">{E(t)}</span>'
+        cards += f'<li class="spec"><a href="{u}"{EXT} title="{E(t)}"><span class="spec-img">{cover}</span><h3>{E(t)}</h3></a></li>'
+    arrows = (f'<button class="spec-arrow" type="button" data-dir="-1" aria-label="Предыдущие {what}" disabled>{ICON["arrow_left"]}</button>'
+              f'<button class="spec-arrow" type="button" data-dir="1" aria-label="Следующие {what}">{ICON["arrow_right"]}</button>')
+    return f'''<section class="specs" aria-labelledby="{rid}-h">
   <div class="wrap specs-head">
-    <div><span class="caps">Спецпроекты НЭН</span><h2 id="specs-h">Не только читать</h2></div>
+    <div><span class="caps">{caps}</span><h2 id="{rid}-h">{title}</h2></div>
     <div class="specs-nav">{arrows}</div>
   </div>
   <ul class="specs-track" data-specs>{cards}</ul>
@@ -369,42 +389,102 @@ def specs_block():
 </section>'''
 
 
-def more_block(target):
-    return f'<div class="wrap more"><button class="link" type="button" data-more="{target}">Показать еще материалы</button></div>'
+def specs_block():
+    items = [(t, u, f'assets/img/spec/{s}.jpg') for s, t, u in SPECS]
+    return rail('specs', 'Спецпроекты НЭН', 'Не только читать', items, f'<a class="btn" href="{SPECS_URL}"{EXT}>Все спецпроекты</a>', 'спецпроекты')
+
+
+def games_block():
+    return rail('games', 'Игры НЭН', 'Поиграем?', GAMES, f'<a class="btn" href="{GAMES_URL}">Все игры</a>', 'игры')
+
+
+# ---------- пагинация (07.12) ----------
+# На страницах темы, автора и эксперта вместо «Показать еще». На главной ее нет: главная длинная.
+# Каждая страница списка — отдельный адрес (tema.html, tema-2.html…), номера — обычные ссылки.
+def pager_seq(cur, total, slots):
+    # slots — сколько номеров и многоточий помещается в строку: 7 на десктопе, 5 на телефоне. 0 — многоточие.
+    if total <= slots:
+        return list(range(1, total + 1))
+    edge, near = slots - 2, (slots - 5) // 2
+    if cur <= edge - near:
+        return list(range(1, edge + 1)) + [0, total]
+    if cur >= total - edge + 1 + near:
+        return [1, 0] + list(range(total - edge + 1, total + 1))
+    return [1, 0] + list(range(cur - near, cur + near + 1)) + [0, total]
+
+
+def pager(base, cur, total, real=None):
+    # real — сколько страниц собрано в прототипе; остальные номера — заглушки.
+    if total < 2:
+        return '<div class="feed-end"></div>'
+    real = real or total
+
+    def href(p):
+        if p > real:
+            return 'href="#" data-stub'
+        return f'href="{base}.html"' if p == 1 else f'href="{base}-{p}.html"'
+
+    def num(p):
+        if p == 0:
+            return '<li class="pg-gap" aria-hidden="true">…</li>'
+        if p == cur:
+            return f'<li><span class="pg-num is-current" aria-current="page"><span class="vh">Страница </span>{p}</span></li>'
+        return f'<li><a class="pg-num" {href(p)}><span class="vh">Страница </span>{p}</a></li>'
+
+    def arrow(p, icon, label, rel):
+        if p < 1 or p > total:
+            return f'<li><span class="pg-arrow is-off" aria-hidden="true">{ICON[icon]}</span></li>'
+        return f'<li><a class="pg-arrow" {href(p)} rel="{rel}" aria-label="{label}">{ICON[icon]}</a></li>'
+
+    def row(slots, cls):
+        nums = ''.join(num(p) for p in pager_seq(cur, total, slots))
+        return f'<ul class="pg {cls}">{arrow(cur - 1, "arrow_left", "Предыдущая страница", "prev")}{nums}{arrow(cur + 1, "arrow_right", "Следующая страница", "next")}</ul>'
+
+    return f'<nav class="wrap pager" aria-label="Страницы">{row(7, "pg-wide")}{row(5, "pg-narrow")}</nav>'
+
+
+def page_name(base, p):
+    return f'{base}.html' if p == 1 else f'{base}-{p}.html'
 
 
 # ---------- страницы ----------
 def build_home():
     h = D['home']
+    # телефон: под главным материалом — узкая карточка и три с квадратом, между всеми разделитель
     first = f'''<section class="wrap first">
-  {card(h[0], '11', 'hero')}
-  <div class="first-col">{card(h[1], '32', 'text-first')}{card(h[2], '11', 'text-first')}</div>
-  <div class="first-col">{card(h[3], '11', 'text-first')}{card(h[4], '32', 'text-first')}</div>
+  {card(h[0], '11', 'hero', rule=False)}
+  <div class="first-col">{card(h[1], '32', 'text-first', mob='n')}{card(h[2], '11', 'text-first', mob='s')}</div>
+  <div class="first-col">{card(h[3], '11', 'text-first', mob='s')}{card(h[4], '32', 'text-first', mob='s')}</div>
 </section>'''
     body = '<h1 class="vh">НЭН — легендарное медиа для родителей</h1>'
     body += '<div class="ad ad-mobile-top"><span class="caps">Реклама · Mobile Top · 300 × 250</span><small>Между меню и первым материалом</small></div>'
     body += first
     body += specs_block()  # 02.12: место большого баннера под первым экраном отдано спецпроектам
-    body += tile(h[5:14], 0, wide=(3,))  # проба 02.12: одна карточка с широкой картинкой, сравнить с соседними
+    body += tile(h[5:14], 0)
     body += promo('lilac', 'Спецпроект НЭН', 'Имена для ребенка: каталог со значениями и подбором', '1592 имени для мальчиков и девочек.', 'Подобрать имя', 'assets/img/mama-heart.png')
     body += tile(h[14:23], 1)
     body += promo('deep', 'Приложение НЭН', 'Приложение для родителей', 'Одна строка о том, что получит родитель.', 'Скачать приложение', 'assets/img/mama-car.png')
     body += tile(h[23:32], 2)
-    body += tile(D['tag'][:9], 0, hidden=True).replace('class="wrap tile "', 'class="wrap tile" id="more-home"')
-    body += more_block('more-home')
+    body += games_block()  # 07.12: через две перебивки своими продуктами после спецпроектов
+    body += tile(D['tag'][:9], 0)
+    body += '<div class="feed-end"></div>'  # 07.12: «Показать еще» и пагинации на главной нет, она длинная
     page('index.html', 'Главная', body, tab='home')
 
 
 def build_tag():
-    t = D['tag']
-    body = f'''<div class="wrap"><div class="page-head"><span class="caps">Тема</span><h1>Подростки</h1>
+    # 18 материалов на странице: девять, перебивка своим продуктом, еще девять, пагинация.
+    # В прототипе собраны три страницы из 24, остальные номера — заглушки.
+    pool = D['tag'] + D['home'][5:32] + D['tag'][:9]
+    total, real = 24, 3
+    head = '''<div class="wrap"><div class="page-head"><span class="caps">Тема</span><h1>Подростки</h1>
 <p class="desc">Как разговаривать с подростком, что происходит с его телом и головой и где заканчивается наша ответственность. Описание темы редакция задает в админке.</p></div></div>'''
-    body += tile(t[:9], 0, 'after-head')
-    body += promo('', 'Школа НЭН', 'Курс про подростковые ссоры', 'Одна строка о том, что получит родитель.', 'Посмотреть программу', 'assets/img/mama-run.png')
-    body += tile(t[9:18], 1)
-    extra = tile(D['home'][5:14], 2, hidden=True).replace('class="wrap tile "', 'class="wrap tile" id="more-tag"')
-    body += extra + more_block('more-tag')
-    page('tema.html', 'Подростки', body)
+    for p in range(1, real + 1):
+        t = pool[(p - 1) * 18:p * 18]
+        body = head + tile(t[:9], p - 1, 'after-head')
+        body += promo('', 'Школа НЭН', 'Курс про подростковые ссоры', 'Одна строка о том, что получит родитель.', 'Посмотреть программу', 'assets/img/mama-run.png')
+        body += tile(t[9:18], p)
+        body += pager('tema', p, total, real)
+        page(page_name('tema', p), 'Подростки' if p == 1 else f'Подростки, страница {p}', body)
 
 
 def person(label, name, role, bio, count, photo, badges=''):
@@ -415,14 +495,13 @@ def person(label, name, role, bio, count, photo, badges=''):
 
 
 def build_author():
+    # девять материалов на странице, дальше пагинация
     a = D['author']
-    body = person('Автор', 'Анастасия Хачатурова', '', 'Издатель НЭН. Берет интервью, пишет колонки и большие истории: от портретов Долли Партон и Яёи Кусамы до расследований о том, как взрослые подводят детей.', '', 'assets/img/anastasia.jpg')
-    body += tile(a[:9], 0, 'after-head')
-    if len(a) > 9:
-        body += tile(a[9:18], 1, hidden=True).replace('class="wrap tile "', 'class="wrap tile" id="more-author"') + more_block('more-author')
-    else:
-        body += '<div class="more"></div>'
-    page('avtor.html', 'Анастасия Хачатурова', body)
+    head = person('Автор', 'Анастасия Хачатурова', '', 'Издатель НЭН. Берет интервью, пишет колонки и большие истории: от портретов Долли Партон и Яёи Кусамы до расследований о том, как взрослые подводят детей.', '', 'assets/img/anastasia.jpg')
+    total = (len(a) + 8) // 9
+    for p in range(1, total + 1):
+        body = head + tile(a[(p - 1) * 9:p * 9], p - 1, 'after-head') + pager('avtor', p, total)
+        page(page_name('avtor', p), 'Анастасия Хачатурова' if p == 1 else f'Анастасия Хачатурова, страница {p}', body)
 
 
 def badges(e):
@@ -465,7 +544,8 @@ def build_expert():
     bio = 'Короткая справка об эксперте в два-три предложения: с чем работает, какие темы объясняет читателям НЭН. Текст задается в админке.'
     body = person('', e['name'], e['role'], bio, count_text(e['count']), e['img'], badges(e))
     items = D['expert']['items']
-    body += tile(items[:9], 1, 'after-head') + '<div class="more"></div>'
+    # у эксперта в прототипе шесть материалов, это одна страница; с десятого появляется пагинация, как у автора
+    body += tile(items[:9], 1, 'after-head') + pager('ekspert', 1, (len(items) + 8) // 9)
     page('ekspert.html', e['name'], body)
 
 

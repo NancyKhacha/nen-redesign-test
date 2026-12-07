@@ -1,4 +1,4 @@
-// Тестовая версия редизайна НЭН: меню, раскрывашки, поиск, фильтр экспертов.
+// Тестовая версия редизайна НЭН: меню, раскрывашки, ленты на главной, тест, поиск, фильтр экспертов.
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -74,16 +74,10 @@
   // ---- нижняя реклама на телефоне
   $$('[data-close-catfish]').forEach(b => b.addEventListener('click', () => document.body.classList.remove('has-catfish')));
 
-  // ---- «Показать еще»
-  $$('[data-more]').forEach(b => b.addEventListener('click', () => {
-    const t = document.getElementById(b.dataset.more);
-    if (t) { t.hidden = false; t.scrollIntoView({ behavior: smooth, block: 'start' }); }
-    b.closest('.more').innerHTML = '';
-  }));
-
-  // ---- спецпроекты на главной: стрелки листают ленту на ширину видимых карточек, на краях гаснут
+  // ---- ленты на главной (спецпроекты, игры): стрелки листают на ширину видимых карточек, на краях гаснут;
+  // если все карточки помещаются в ширину, стрелок нет
   $$('.specs').forEach(sec => {
-    const track = $('[data-specs]', sec), arrows = $$('.spec-arrow', sec);
+    const track = $('[data-specs]', sec), arrows = $$('.spec-arrow', sec), nav = $('.specs-nav', sec);
     const card = track && $('.spec', track);
     if (!card) return;
     const step = () => {
@@ -92,6 +86,7 @@
     };
     const sync = () => {
       const max = track.scrollWidth - track.clientWidth - 2;
+      if (nav) nav.hidden = max <= 0;
       arrows.forEach(b => { b.disabled = b.dataset.dir < 0 ? track.scrollLeft <= 2 : track.scrollLeft >= max; });
     };
     arrows.forEach(b => b.addEventListener('click', () => track.scrollBy({ left: b.dataset.dir * step(), behavior: smooth })));
@@ -167,7 +162,7 @@
     const more = $('#results-more');
     const norm = t => t.replace(/\u00a0/g, ' ').toLowerCase();
     const card = m => `<article class="result">
-  <a class="card-img" href="statya.html" tabindex="-1" aria-hidden="true"><img src="${m.i}" alt="" loading="lazy"></a>
+  <span class="tail card-tail" aria-hidden="true"></span><a class="card-img" href="statya.html" tabindex="-1" aria-hidden="true"><img src="${m.i}" alt="" loading="lazy"></a>
   <div class="result-text"><a class="tag" href="tema.html">#${esc(m.g)}</a><h3><a href="statya.html">${esc(m.t)}</a></h3><p class="lead">${esc(m.l)}</p>${m.d ? `<p class="date">${m.d}</p>` : ''}</div>
 </article>`;
     let found = [], shown = 0;

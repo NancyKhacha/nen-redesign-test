@@ -239,6 +239,25 @@ html, body { overflow-x: clip; }
 .tile-col { display: flex; flex-direction: column; gap: 56px; min-width: 0; }
 .more { padding: 72px 0 96px; }
 .more .link { font-weight: 500; font-size: 20px; line-height: 26px; }
+/* разделитель-реплика над карточкой нужен только на телефоне, где материалы идут одной колонкой */
+.card .card-tail, .result .card-tail { display: none; }
+/* воздух между последним материалом и футером там, где нет пагинации (главная, короткие списки) */
+.feed-end { height: 96px; }
+
+/* пагинация (07.12): страницы темы, автора, эксперта. Текущая страница залита цветом кнопки, остальные — ссылки.
+   На десктопе до семи номеров и многоточий, на телефоне до пяти: строка из семи клеток по 44 помещается в 350. */
+.pager { padding-top: 72px; padding-bottom: 96px; }
+.pg { display: flex; align-items: center; gap: max(0px, min(8px, calc((100% - 308px) / 6))); }
+.pg-narrow { display: none; }
+.pg li { flex: 0 1 44px; min-width: 0; }
+.pg-num, .pg-arrow, .pg-gap { display: flex; align-items: center; justify-content: center; height: 44px; border-radius: var(--r); font-weight: 600; font-size: 16px; line-height: 24px; }
+.pg-num { color: var(--accent); transition: background .15s, color .15s; }
+a.pg-num:hover { background: var(--plate); color: var(--ink); }
+.pg-num.is-current { background: var(--btn-bg); color: var(--btn-text); }
+.pg-gap { color: var(--soft); }
+.pg-arrow { border: 1.5px solid var(--mark); color: var(--mark); transition: background .15s; }
+a.pg-arrow:hover { background: var(--plate); }
+.pg-arrow.is-off { opacity: .35; }
 [hidden] { display: none !important; }
 
 /* баннер своего продукта */
@@ -298,6 +317,8 @@ html, body { overflow-x: clip; }
 .spec-img { display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--r); background: var(--band-pic); }
 .spec-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
 .spec a:hover .spec-img img { transform: scale(1.04); }
+/* у проекта нет вертикальной обложки: название на плашке, как в витрине проектов */
+.spec-text { display: flex; align-items: flex-end; width: 100%; height: 100%; padding: 20px; color: var(--ink); font-family: var(--head); font-weight: 800; font-size: 32px; line-height: 36px; }
 /* единственное место, где заголовок обрезается (решение Анастасии 03.12): в ленте не больше трех строк */
 .spec h3 { font-family: var(--head); font-weight: 600; font-size: 22px; line-height: 28px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .specs-foot { margin-top: 40px; }  /* кнопка «Все спецпроекты» под лентой и на десктопе (03.12) */
@@ -690,23 +711,31 @@ html, body { overflow-x: clip; }
   .first-col { gap: 40px; padding: 0 20px; }
   .card.hero .card-img { border-radius: 0; margin-bottom: 16px; aspect-ratio: 1 / 1; }
   .card.hero > :not(.card-img) { margin-left: 20px; margin-right: 20px; }
-  .card.hero h3 { font-size: 26px; line-height: 32px; }
+  .card.hero h3 { font-size: 24px; line-height: 30px; }
   .card.hero .tag { font-size: 16px; line-height: 22px; }
 
   .tile { display: flex; flex-direction: column; gap: 40px; padding-top: 40px; }
   .tile-col { gap: 40px; }
   .card h3, .card.text-first h3 { font-size: 20px; line-height: 26px; }
-  .card .card-img { width: 228px; aspect-ratio: 3 / 2 !important; margin-bottom: 12px; }
-  /* второй тип карточки из наброска: заголовок на всю ширину, под ним квадрат и лид */
-  .card.b, .card.text-first { display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: 16px; grid-template-areas: 'tag tag' 'title title' 'img lead'; }
-  .card.b .tag, .card.text-first .tag { grid-area: tag; justify-self: start; }
-  .card.b h3, .card.text-first h3 { grid-area: title; margin-bottom: 12px; }
-  .card.b .card-img, .card.text-first .card-img { grid-area: img; width: 128px; aspect-ratio: 1 / 1 !important; margin: 0; order: 0; }
-  .card.b .lead, .card.text-first .lead { grid-area: lead; }
-  .card.hero .card-img { width: 100%; aspect-ratio: 1 / 1 !important; }
-  /* проба 02.12: картинка карточки на всю ширину колонки, чтобы не стояла впритык к квадрату предыдущей карточки */
-  .card.wide .card-img { width: 100%; }
+  /* плитка Анастасии (07.12). Между материалами 40; если над карточкой разделитель-реплика, под ним еще 20 */
+  .card .card-tail, .result .card-tail { display: block; margin-bottom: 20px; --mark: var(--divider); }  /* в плитке разделитель светлый, лавандовый, как в макете */
+  .card.hero .card-tail, .tile .tile-col:first-child .card:first-child .card-tail { display: none; }
+  /* узкая: картинка 3:2 слева, под ней тег, заголовок и подводка на всю ширину */
+  .card .card-img { width: 228px; aspect-ratio: 3 / 2 !important; margin: 0 0 8px; order: 0; }
+  /* с квадратом: тег и заголовок на всю ширину, под ними подводка слева и квадрат справа */
+  .card.text-first.m-n .card-img { order: 0; margin: 0 0 8px; }
+  .card.m-s { display: grid; grid-template-columns: minmax(0, 1fr) 104px; column-gap: 12px; grid-template-areas: 'rule rule' 'tag tag' 'title title' 'lead img'; }
+  .card.m-s .card-tail { grid-area: rule; }
+  .card.m-s .tag { grid-area: tag; justify-self: start; }
+  .card.m-s h3 { grid-area: title; margin-bottom: 12px; }
+  .card.m-s .card-img { grid-area: img; width: 104px; aspect-ratio: 1 / 1 !important; margin: 0; }
+  .card.m-s .lead { grid-area: lead; }
+  .card.hero .card-img { width: 100%; aspect-ratio: 1 / 1 !important; margin-bottom: 16px; }
   .more { padding: 40px 0 56px; }
+  .feed-end { height: 56px; }
+  .pager { padding-top: 48px; padding-bottom: 56px; }
+  .pg-wide { display: none; }
+  .pg-narrow { display: flex; }
 
   .promo { margin-top: 56px; }
   /* спецпроекты: свайп пальцем, стрелок нет; карточка 240, справа виден край следующей; кнопка под лентой */
@@ -718,6 +747,7 @@ html, body { overflow-x: clip; }
   .spec { flex-basis: 240px; }
   .spec a { gap: 12px; }
   .spec h3 { font-size: 18px; line-height: 24px; }
+  .spec-text { padding: 16px; font-size: 28px; line-height: 32px; }
   .specs-foot { margin-top: 24px; }
   .promo .wrap { flex-direction: column; align-items: stretch; gap: 20px; padding-top: 20px; padding-bottom: 32px; }
   .promo-pic { flex: none; width: 100%; height: auto; aspect-ratio: 1; order: 0 !important; }
@@ -767,10 +797,12 @@ html, body { overflow-x: clip; }
   .page-search .footer-sub, .page-search .footer-sub + hr { display: none; }
   .page-search .toast { bottom: 150px; }
   .results { gap: 40px; padding-top: 32px; padding-bottom: 56px; }
-  .result { grid-template-columns: 128px minmax(0, 1fr); column-gap: 16px; grid-template-areas: 'text text' 'img lead'; }
-  .result .card-img { grid-area: img; width: 128px; aspect-ratio: 1 / 1; }
+  .result { grid-template-columns: minmax(0, 1fr) 104px; column-gap: 12px; row-gap: 0; grid-template-areas: 'rule rule' 'text text' 'lead img'; }
+  .result .card-tail { grid-area: rule; }
+  .result:first-child .card-tail { display: none; }
+  .result .card-img { grid-area: img; width: 104px; aspect-ratio: 1 / 1; }
   .result-text { display: contents; }
-  .result .tag { grid-column: 1 / -1; }
+  .result .tag { grid-column: 1 / -1; justify-self: start; margin-bottom: 8px; }
   .result h3 { grid-column: 1 / -1; font-size: 20px; line-height: 26px; margin-bottom: 12px; }
   .result .lead { grid-area: lead; }
   .result .date { display: none; }

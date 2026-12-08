@@ -240,7 +240,7 @@ html, body { overflow-x: clip; }
 .more { padding: 72px 0 96px; }
 .more .link { font-weight: 500; font-size: 20px; line-height: 26px; }
 /* разделитель-реплика над карточкой нужен только на телефоне, где материалы идут одной колонкой */
-.card .card-tail, .result .card-tail { display: none; }
+.card .card-tail, .result .card-tail, .expert .card-tail, .expert-go { display: none; }
 /* воздух между последним материалом и футером там, где нет пагинации (главная, короткие списки) */
 .feed-end { height: 96px; }
 
@@ -779,11 +779,17 @@ a.pg-arrow:hover { background: var(--plate); }
   .controls > *, .controls-left > * { min-width: 0; }
   .switch button { white-space: nowrap; }
   .counter { font-size: 16px; line-height: 24px; }
-  .experts { display: flex; flex-direction: column; gap: 32px; padding-top: 32px; padding-bottom: 56px; }
-  .expert { flex-direction: row; }
-  .expert-photo { flex: 0 0 96px; height: 96px; }
+  /* список экспертов (08.12): между экспертами 40 и разделитель-реплика, под ним 20, как в плитке материалов;
+     над первым из показанных разделителя нет (фильтр и поиск прячут карточки, поэтому считаем от видимых) */
+  .experts { display: flex; flex-direction: column; gap: 40px; padding-top: 32px; padding-bottom: 56px; }
+  .expert { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 16px; grid-template-areas: 'rule rule' 'photo text'; }
+  .expert:not([hidden]) ~ .expert:not([hidden]) .card-tail { display: block; grid-area: rule; margin-bottom: 20px; --mark: var(--divider); }
+  .expert-photo { grid-area: photo; width: 96px; height: 96px; }
   .expert-photo.empty { font-size: 32px; }
-  .expert-text { gap: 6px; }
+  .expert-text { grid-area: text; gap: 6px; }
+  /* вместо строки про число тем — компактная кнопка по ширине текста */
+  .expert .count { display: none; }
+  .expert-go { display: inline-flex; width: auto; align-self: flex-start; margin-top: 6px; padding: 8px 16px; }
   .expert h3 { font-size: 20px; line-height: 26px; }
 
   .projects { grid-template-columns: 1fr; gap: 48px; padding-top: 40px; padding-bottom: 64px; }

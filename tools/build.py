@@ -580,7 +580,7 @@ def build_experts():
         go = 'Читать материалы' if count else 'Об эксперте'
         cards += f'''<article class="expert" data-name="{E(p['name'].lower())} {E(p['role'].lower())}" data-nen="{int(p['nen'])}" data-club="{int(p['club'])}">
   <span class="tail card-tail" aria-hidden="true"></span>{photo}
-  <div class="expert-text"><h3><a href="{href}">{E(p['name'])}</a></h3><p class="role">{E(p['role'])}</p>{badges(p)}{f'<p class="count">{count_text(count)}</p>' if count else ''}<a class="btn expert-go" href="{href}" aria-label="{go}: {E(p['name'])}">{go}</a></div>
+  <div class="expert-text"><h3><a href="{href}">{E(p['name'])}</a></h3><p class="role">{E(p['role'])}</p>{badges(p)}{f'<p class="count">{count_text(count)}</p>' if count else ''}<a class="btn outline expert-go" href="{href}" aria-label="{go}: {E(p['name'])}">{go}</a></div>
 </article>'''
     body = f'''<div class="wrap">
 <div class="page-head"><h1>Эксперты НЭН</h1><p class="desc">Врачи, психологи, юристы, педагоги и другие специалисты, которые комментируют материалы НЭН. Здесь можно найти эксперта и открыть все публикации с его участием.</p></div>

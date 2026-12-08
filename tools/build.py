@@ -4,12 +4,21 @@
 Запуск: python3 tools/build.py
 Страницы пишутся в корень папки сайта.
 """
-import html, json, os, re
+import hashlib, html, json, os, re
 from bs4 import BeautifulSoup
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(ROOT, 'data', 'site.json'), encoding='utf-8'))
 E = html.escape
+
+
+def ver(path):
+    # Метка версии в адресе стилей и скрипта: первые восемь знаков хеша файла. GitHub Pages разрешает браузеру
+    # десять минут держать старый файл; с меткой новая страница всегда берет новые стили, а не старые из кеша.
+    return hashlib.md5(open(os.path.join(ROOT, path), 'rb').read()).hexdigest()[:8]
+
+
+CSS_V, JS_V = ver('assets/site.css'), ver('assets/site.js')
 # Страницы экспертов (08.12): тексты и материалы готовит nen-archive-tags/tools/export_experts_prototype.py,
 # обложки материалов качает tools/fetch_expert_covers.py.
 P = {e['slug']: e for e in json.load(open(os.path.join(ROOT, 'data', 'experts_pages.json'), encoding='utf-8'))}
@@ -234,7 +243,7 @@ def footer(tab=''):
 <div class="catfish"><div class="ad"><span class="caps">Реклама · CatFish 320 × 100</span><button type="button" aria-label="Закрыть рекламу" data-close-catfish>{ICON['close'].replace('icon i-close', 'icon')}</button></div></div>
 <nav class="tabbar" aria-label="Разделы">{tb}</nav>
 <div class="toast" id="toast" role="status" hidden>В тестовой версии этой страницы нет</div>
-<script src="assets/site.js"></script>'''
+<script src="assets/site.js?v={JS_V}"></script>'''
 
 
 NBSP = '\u00a0'
@@ -284,7 +293,7 @@ def page(name, title, body, tab='', cls='', catfish=True, raw_title=False, head=
 {head}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v={CSS_V}">
 <script>try{{var p=new URLSearchParams(location.search).get('palette');if(p)localStorage.setItem('nen-palette',p);if(localStorage.getItem('nen-palette')==='old')document.documentElement.dataset.palette='old'}}catch(e){{}}</script>
 </head>
 <body class="{cls}{' has-catfish' if catfish else ''}">

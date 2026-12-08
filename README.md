@@ -35,12 +35,14 @@ python3 tools/build.py
 | Путь | Что это |
 |---|---|
 | `index.html`, `statya.html`, `tema.html`, `avtor.html`, `eksperty.html`, `ekspert.html`, `proekty.html`, `poisk.html`, `404.html`, `test.html` | страницы сайта |
+| `eksperty/<адрес>/` | своя страница у каждого эксперта, 149 штук, адреса как на сайте; с десятого материала — `eksperty/<адрес>/2/`. У страницы свой title (без «НЭН» рядом с именем эксперта) и description, в `<head>` разметка schema.org `ProfilePage`. `ekspert.html` — та же страница-образец по старому адресу |
 | `tema-2.html`, `tema-3.html`, `avtor-2.html` | следующие страницы списков: образец пагинации |
 | `elementy.html` | все элементы статьи на одной странице — главный образец для верстки материалов |
 | `assets/site.css` | все стили; в начале файла — цвета по ролям |
 | `assets/site.js` | меню, ленты спецпроектов и проектов НЭН, тест, поиск, фильтр экспертов |
 | `tools/build.py` | сборка страниц и типограф (висячие предлоги) |
 | `data/site.json`, `data/quiz.json`, `data/socials.json` | данные: материалы, тест, иконки соцсетей |
+| `data/experts_pages.json`, `data/expert_covers.json` | страницы экспертов: имя, должность, тексты и материалы (готовятся в проекте `nen-archive-tags`, `tools/export_experts_prototype.py`) и обложки материалов (`python3 tools/fetch_expert_covers.py`) |
 | `assets/logo-nen.svg` | логотип |
 | `view.html`, `pages.js`, `style.css`, `img/` | старый просмотр макетов картинками (30.11.2026), не используется |
 

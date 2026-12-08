@@ -10,6 +10,15 @@ from bs4 import BeautifulSoup
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(ROOT, 'data', 'site.json'), encoding='utf-8'))
 E = html.escape
+# Страницы экспертов (08.12): тексты и материалы готовит nen-archive-tags/tools/export_experts_prototype.py,
+# обложки материалов качает tools/fetch_expert_covers.py.
+P = {e['slug']: e for e in json.load(open(os.path.join(ROOT, 'data', 'experts_pages.json'), encoding='utf-8'))}
+COVERS = json.load(open(os.path.join(ROOT, 'data', 'expert_covers.json'), encoding='utf-8'))
+REAL = 'https://n-e-n.ru'
+
+
+def expert_href(slug):
+    return f'eksperty/{slug}/' if slug in P else 'eksperty.html'
 
 THEMES = ['Беременность', 'Роды', 'Малыши', 'Дети и школа', 'Подростки', 'Психология', 'Отношения', 'Тело и секс', 'Истории', 'Книги и кино', 'Тесты']
 AGES = ['0–6 мес', '7–12 мес', '1–2 года', '2–3 года', '3–6 лет', '7–10 лет', 'Подростки']
@@ -262,15 +271,17 @@ def typograf(doc):
     return str(soup)
 
 
-def page(name, title, body, tab='', cls='', catfish=True):
+def page(name, title, body, tab='', cls='', catfish=True, raw_title=False, head='', up=''):
+    # raw_title — title как есть, без хвоста прототипа (у страниц экспертов он свой, поисковый);
+    # head — добавки в <head>; up — путь к корню сайта для страниц во вложенных папках ('../../').
     doc = f'''<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>{E(title)} · НЭН, тест редизайна</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>{E(title)}{'' if raw_title else ' · НЭН, тест редизайна'}</title>
+{head}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
@@ -285,8 +296,14 @@ def page(name, title, body, tab='', cls='', catfish=True):
 </body>
 </html>
 '''
-    open(os.path.join(ROOT, name), 'w', encoding='utf-8').write(typograf(doc))
-    print(name, len(doc) // 1024, 'КБ')
+    doc = typograf(doc)
+    if up:  # ссылки внутри сайта относительные: во вложенной папке им нужен путь к корню
+        doc = re.sub(r'\b(href|src|action)="(?!https?:|//|/|#|mailto:|tel:|data:)', lambda m: f'{m.group(1)}="{up}', doc)
+    path = os.path.join(ROOT, name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, 'w', encoding='utf-8').write(doc)
+    if not up:
+        print(name, len(doc) // 1024, 'КБ')
 
 
 # ---------- карточки ----------
@@ -298,12 +315,15 @@ def card(m, fmt='32', extra='', lead=True, mob='n', rule=True):
     # 's' — тег и заголовок на всю ширину, под ними подводка и квадрат справа.
     # rule — разделитель-реплика над карточкой, виден только на телефоне. Ставится между двумя соседними
     # материалами; у первой карточки после шапки страницы, баннера или ленты его нет.
-    tag = f'<a class="tag" href="tema.html">#{E(m["tag"])}</a>'
+    # m['href'] — адрес настоящего материала (страницы экспертов); без него карточка ведет на статью-образец.
+    href = m.get('href') or ART
+    ext = EXT if href.startswith('http') else ''
+    tag = f'<a class="tag" href="tema.html">#{E(m["tag"])}</a>' if m.get('tag') else ''
     tail = '<span class="tail card-tail" aria-hidden="true"></span>' if rule else ''
     return f'''<article class="card f-{fmt} m-{mob} {extra}">
-  {tail}<a class="card-img" href="{ART}" tabindex="-1" aria-hidden="true"><img src="{m['img']}" alt="" loading="lazy"></a>
+  {tail}<a class="card-img" href="{href}"{ext} tabindex="-1" aria-hidden="true"><img src="{m['img']}" alt="" loading="lazy"></a>
   {tag}
-  <h3><a href="{ART}">{E(m['title'])}</a></h3>
+  <h3><a href="{href}"{ext}>{E(m['title'])}</a></h3>
   {f'<p class="lead">{E(m["lead"])}</p>' if lead and m['lead'] else ''}
 </article>'''
 
@@ -318,15 +338,18 @@ PATTERNS = [
 MOBILE = ['n', 's', 's', 's', 'n', 's', 's', 's', 'n']
 
 
-def tile(items, pattern=0, cls=''):
+def tile(items, pattern=0, cls='', even=False):
+    # even — если материалов меньше девяти, раскладывать их по колонкам поровну (страницы экспертов:
+    # у большинства один-три материала). Без него колонки заполняются по три, как на остальных страницах.
     pat = PATTERNS[pattern % 3]
-    cols = ''
+    n = min(len(items), 9)
+    sizes = [n // 3 + (1 if c < n % 3 else 0) for c in range(3)] if even else [min(3, max(0, n - 3 * c)) for c in range(3)]
+    cols, i = '', 0
     for c in range(3):
         cs = ''
-        for r in range(3):
-            i = c * 3 + r
-            if i < len(items):
-                cs += card(items[i], pat[c][r], mob=MOBILE[i], rule=i > 0)
+        for r in range(sizes[c]):
+            cs += card(items[i], pat[c][r], mob=MOBILE[i], rule=i > 0)
+            i += 1
         cols += f'<div class="tile-col">{cs}</div>'
     return f'<section class="wrap tile {cls}">{cols}</section>'
 
@@ -433,13 +456,16 @@ def pager_seq(cur, total, slots):
     return [1, 0] + list(range(cur - near, cur + near + 1)) + [0, total]
 
 
-def pager(base, cur, total, real=None):
+def pager(base, cur, total, real=None, link=None):
     # real — сколько страниц собрано в прототипе; остальные номера — заглушки.
+    # link — своя функция адреса страницы (у экспертов страницы лежат в папках: eksperty/<адрес>/2/).
     if total < 2:
         return '<div class="feed-end"></div>'
     real = real or total
 
     def href(p):
+        if link:
+            return f'href="{link(p)}"'
         if p > real:
             return 'href="#" data-stub'
         return f'href="{base}.html"' if p == 1 else f'href="{base}-{p}.html"'
@@ -539,14 +565,20 @@ def count_text(n):
 
 def build_experts():
     cards = ''
+    n = 0
     for e in D['experts']:
-        initials = ''.join(w[0] for w in e['name'].split()[:2])
-        photo = f'<a class="expert-photo" href="ekspert.html" tabindex="-1" aria-hidden="true"><img src="{e["img"]}" alt="" loading="lazy"></a>' if e['img'] else f'<a class="expert-photo empty" href="ekspert.html" tabindex="-1" aria-hidden="true">{E(initials)}</a>'
-        cards += f'''<article class="expert" data-name="{E(e['name'].lower())} {E(e['role'].lower())}" data-nen="{int(e['nen'])}" data-club="{int(e['club'])}">
+        p = P.get(e['slug'])
+        if not p:  # дубль страницы: слит с основной
+            continue
+        n += 1
+        href = expert_href(e['slug'])
+        count = len(p['items'])
+        initials = ''.join(w[0] for w in p['name'].split()[:2])
+        photo = f'<a class="expert-photo" href="{href}" tabindex="-1" aria-hidden="true"><img src="{e["img"]}" alt="" loading="lazy"></a>' if e['img'] else f'<a class="expert-photo empty" href="{href}" tabindex="-1" aria-hidden="true">{E(initials)}</a>'
+        cards += f'''<article class="expert" data-name="{E(p['name'].lower())} {E(p['role'].lower())}" data-nen="{int(p['nen'])}" data-club="{int(p['club'])}">
   {photo}
-  <div class="expert-text"><h3><a href="ekspert.html">{E(e['name'])}</a></h3><p class="role">{E(e['role'])}</p>{badges(e)}{f'<p class="count">{count_text(e["count"])}</p>' if e['count'] else ''}</div>
+  <div class="expert-text"><h3><a href="{href}">{E(p['name'])}</a></h3><p class="role">{E(p['role'])}</p>{badges(p)}{f'<p class="count">{count_text(count)}</p>' if count else ''}</div>
 </article>'''
-    n = len(D['experts'])
     body = f'''<div class="wrap">
 <div class="page-head"><h1>Эксперты НЭН</h1><p class="desc">Врачи, психологи, юристы, педагоги и другие специалисты, которые комментируют материалы НЭН. Здесь можно найти эксперта и открыть все публикации с его участием.</p></div>
 <div class="controls">
@@ -562,14 +594,52 @@ def build_experts():
     page('eksperty.html', 'Эксперты НЭН', body)
 
 
+def expert_pages(p, sample=False):
+    """Страницы одного эксперта: eksperty/<адрес>/, с десятого материала — eksperty/<адрес>/2/ и дальше.
+    Title и description у страницы свои (в title нет «НЭН»: ставить название рядом с именем эксперта нельзя),
+    в <head> разметка schema.org ProfilePage. sample — та же первая страница по старому адресу ekspert.html."""
+    img = f'img/e/{p["slug"]}.jpg'
+    items = []
+    for m in p['items']:
+        c = COVERS.get(m['url'], {})
+        if c.get('img'):
+            items.append({'href': m['url'], 'title': m['title'], 'lead': m['lead'] or c.get('lead', ''), 'tag': m['tag'], 'img': c['img']})
+    base = f'eksperty/{p["slug"]}/'
+    url = f'{REAL}/{base}'
+    top = person('<a href="eksperty.html">Эксперты НЭН</a>', p['name'], p['role'], p['bio'], count_text(len(items)), img, badges(p))
+    ld = {'@context': 'https://schema.org', '@type': 'ProfilePage', 'url': url,
+          'mainEntity': {'@type': 'Person', '@id': url + '#person', 'name': p['name'], 'jobTitle': p['role'],
+                         'description': p['description'], 'image': p['photo'], 'url': url}}
+    head = f'''<meta name="description" content="{E(p['description'])}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="{E(p['title'])}">
+<meta property="og:description" content="{E(p['description'])}">
+<meta property="og:image" content="{p['photo']}">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+'''
+    total = max(1, (len(items) + 8) // 9)
+
+    def link(n):
+        return base if n == 1 else f'{base}{n}/'
+
+    for n in range(1, total + 1):
+        body = top
+        if items:
+            body += tile(items[(n - 1) * 9:n * 9], n, 'after-head', even=True)
+        body += pager('', n, total, link=link)
+        title = p['title'] if n == 1 else f'{p["title"]}, страница {n}'
+        if sample:
+            page('ekspert.html', title, body, raw_title=True, head=head)
+            return
+        page(link(n) + 'index.html', title, body, raw_title=True, head=head, up='../../' if n == 1 else '../../../')
+
+
 def build_expert():
-    e = next(x for x in D['experts'] if x['slug'] == D['expert']['slug'])
-    bio = 'Короткая справка об эксперте в два-три предложения: с чем работает, какие темы объясняет читателям НЭН. Текст задается в админке.'
-    body = person('', e['name'], e['role'], bio, count_text(e['count']), e['img'], badges(e))
-    items = D['expert']['items']
-    # у эксперта в прототипе шесть материалов, это одна страница; с десятого появляется пагинация, как у автора
-    body += tile(items[:9], 1, 'after-head') + pager('ekspert', 1, (len(items) + 8) // 9)
-    page('ekspert.html', e['name'], body)
+    for p in P.values():
+        expert_pages(p)
+    print('eksperty/<адрес>/:', len(P), 'экспертов')
+    expert_pages(P[D['expert']['slug']], sample=True)
 
 
 PROJ = [
@@ -698,7 +768,7 @@ def article_body(a):
                 role = re.sub(r'\s+([,.»])', r'\1', role).replace('« ', '«').rstrip(' .') 
                 slug = (link.get('href', '').strip('/').split('/')[-1]) if link else ''
                 pic = experts.get(slug, {}).get('img') or 'assets/img/anastasia.jpg'
-                out.append(f'<div class="block expert-inline"><span class="tail"></span><div class="quote-who"><img src="{pic}" alt=""><div><a href="ekspert.html"><strong>{E(name)}</strong></a><span class="role">{E(role)}</span></div></div></div>')
+                out.append(f'<div class="block expert-inline"><span class="tail"></span><div class="quote-who"><img src="{pic}" alt=""><div><a href="{expert_href(slug)}"><strong>{E(name)}</strong></a><span class="role">{E(role)}</span></div></div></div>')
             elif el.name == 'a' and 'suggested-material' in cls:
                 t = el.find(class_='title')
                 im = el.find('img')
@@ -858,9 +928,9 @@ def build_elements():
 <ul class="check"><li class="done">Чеклист: выполненный пункт.</li><li class="done">Второй пункт, длиннее, чтобы было видно перенос строки внутри пункта чеклиста.</li><li>Пункт без галочки.</li></ul>
 <div class="block factoid"><div><div class="num">85%</div></div><p>Фактоид: крупно только цифра, рядом пояснение.</p></div>
 <div class="block factoid"><div><div class="num">2,5</div><div class="unit">млн</div></div><p>Если у цифры есть единица или сокращение, они стоят отдельной строкой под цифрой.</p></div>
-<div class="block equote" id="citata-eksperta"><blockquote>Цитата эксперта набрана акцентным шрифтом, без плашки, без фотографии и без кавычек-значков. Под текстом стоит наш разделитель в зеркальном виде: уголок слева ведет к имени и подписи.</blockquote><span class="tail"></span><div class="quote-who"><a href="ekspert.html"><strong>{E(ex['name'])}</strong></a><span class="role">{E(ex['role'])}</span></div></div>
+<div class="block equote" id="citata-eksperta"><blockquote>Цитата эксперта набрана акцентным шрифтом, без плашки, без фотографии и без кавычек-значков. Под текстом стоит наш разделитель в зеркальном виде: уголок слева ведет к имени и подписи.</blockquote><span class="tail"></span><div class="quote-who"><a href="{expert_href(ex['slug'])}"><strong>{E(ex['name'])}</strong></a><span class="role">{E(ex['role'])}</span></div></div>
 <div class="block quote"><blockquote>Цитата без автора: прямая речь героя или фраза из письма читательницы. Она стоит на светлой плашке.</blockquote></div>
-<div class="block expert-inline"><span class="tail"></span><div class="quote-who"><img src="{ex['img']}" alt=""><div><a href="ekspert.html"><strong>{E(ex['name'])}</strong></a><span class="role">{E(ex['role'])}. Карточка эксперта: над ней разделитель, имя ведет на страницу эксперта.</span></div></div></div>
+<div class="block expert-inline"><span class="tail"></span><div class="quote-who"><img src="{ex['img']}" alt=""><div><a href="{expert_href(ex['slug'])}"><strong>{E(ex['name'])}</strong></a><span class="role">{E(ex['role'])}. Карточка эксперта: над ней разделитель, имя ведет на страницу эксперта.</span></div></div></div>
 <a class="block related" href="{ART}"><img src="{D['tag'][2]['img']}" alt=""><div><span class="caps">По теме</span><h4>{E(D['tag'][2]['title'])}</h4><p class="lead">{E(D['tag'][2]['lead'])}</p></div></a>
 {more_read([m['title'] for m in D['tag'][3:6]])}
 <p>Абзац перед разделителем. Редактор ставит разделитель между частями текста, когда заголовок не нужен.</p>

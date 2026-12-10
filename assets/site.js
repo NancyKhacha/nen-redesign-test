@@ -188,4 +188,30 @@
     run(q0);
     input.addEventListener('input', () => run(input.value));
   }
+  // ---- О нас: вопросы в первом экране сменяют друг друга; перебивка из логотипов сдвигается при прокрутке
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rot = $('[data-rotate]');
+  if (rot && !still && rot.children.length > 1) {
+    const items = [...rot.children];
+    let i = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      items[i].classList.remove('on');
+      i = (i + 1) % items.length;
+      items[i].classList.add('on');
+    }, 3600);
+  }
+  const band = $('.ab-logos');
+  if (band && !still) {
+    let wait = false;
+    const place = () => {
+      wait = false;
+      const r = band.getBoundingClientRect(), vh = window.innerHeight;
+      const p = ((r.top + r.height / 2) - vh / 2) / (vh / 2 + r.height / 2);
+      band.style.setProperty('--p', Math.max(-1, Math.min(1, p)).toFixed(3));
+    };
+    window.addEventListener('scroll', () => { if (!wait) { wait = true; requestAnimationFrame(place); } }, { passive: true });
+    window.addEventListener('resize', place);
+    place();
+  }
 })();

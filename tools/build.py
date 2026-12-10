@@ -1081,13 +1081,15 @@ ABOUT_LIST = [
     ('Подкаст', 'https://n-e-n.ru/net-eto-nenorm-truecrime-podcast/', 'Тру-крайм «Нет, это ненормально»: страшные истории про родителей и детей. Включайте, когда дети уснут.'),
     ('Игры и каталоги', 'proekty.html', 'Каталог на 1592 имени, «Нытошная», где можно анонимно выговориться за десять секунд, раскраски и проект «Хватит бить детей».'),
 ]
-# цвета логотипов в перебивке, по строкам: светлые и насыщенные чередуются, соседние по вертикали не совпадают.
-# На телефоне видны первые четыре маленьких и первые два больших.
-_PAPER, _PINK, _LAV, _INDIGO, _SKY, _VIOLET = '#F9F7F1', '#E44B99', '#CDB7EB', '#6A70D7', '#D3EEFF', '#8052CD'
-ABOUT_LOGO_ROWS = [
-    ('small', [_PAPER, _PINK, _LAV, _INDIGO, _SKY, _VIOLET, _PAPER, _PINK]),
-    ('large', [_SKY, _VIOLET, _PINK, _PAPER]),
-    ('small', [_LAV, _INDIGO, _PAPER, _PINK, _VIOLET, _SKY, _LAV, _INDIGO]),
+# перебивка: логотипы НЭН разных лет. Файлы и даты — из подборки Анастасии «Логотипы НЭН, 2016–2026» (08.12):
+# сайт, веб-архив, аватарки VK. Последний — логотип редизайна, он берется из assets/logo-nen.svg.
+ABOUT_LOGOS = [
+    ('2016', ['2016-mam.svg', '2016-text.svg'], 'Логотип 2016 года: перевернутый персонаж с малышом и надпись «Нет, это нормально»'),
+    ('2017', ['2017.svg'], 'Логотип 2017 года: белая монограмма «НЭН»'),
+    ('2018', ['2018.svg'], 'Логотип 2018 года: яркий градиент, буквы наезжают друг на друга'),
+    ('2022', ['2022.svg'], 'Логотип 2022 года: пастельный градиент от розового к голубому'),
+    ('2024', ['2024.svg'], 'Логотип 2024 года: белый полупрозрачный'),
+    ('2026', None, 'Логотип 2026 года: буква «Э» стала репликой'),
 ]
 
 
@@ -1103,20 +1105,23 @@ def build_about():
     for name, url, text in ABOUT_LIST:
         ext = EXT if url.startswith('http') else ''
         lst += f'<li><h3><a href="{url}"{ext}>{name}</a></h3><p>{E(text)}</p></li>'
-    # логотип описан один раз (symbol), в перебивке на него ссылаются: страница не тяжелеет от двадцати копий
-    band = '<svg width="0" height="0" style="position:absolute"><symbol id="ab-logo" viewBox="0 0 89 40">' + re.sub(r'^<svg[^>]*>|</svg>\s*$', '', LOGO.strip()) + '</symbol></svg>'
-    for cls, colors in ABOUT_LOGO_ROWS:
-        band += f'<div class="ab-logos-row {cls}">' + ''.join(f'<span style="color:{c}"><svg viewBox="0 0 89 40"><use href="#ab-logo"/></svg></span>' for c in colors) + '</div>'
-    n_exp = len(P)
+    band = ''
+    for year, files, alt in ABOUT_LOGOS:
+        if files:
+            pics = ''.join(f'<img src="assets/img/logos/{f}" alt="" loading="lazy">' for f in files)
+            cls = ' two' if len(files) > 1 else ''
+        else:
+            pics, cls = LOGO, ' now'
+        band += f'<li><div class="ab-logo{cls}" role="img" aria-label="{E(alt)}">{pics}</div><span class="y">{year}</span></li>'
     body = f"""<div class="about">
 <section class="wrap ab-hero">
   <div class="ab-hero-text">
-    <h1 class="caps">О нас. НЭН — медиа для родителей</h1>
+    <h1 class="caps">О проекте НЭН</h1>
     <div class="ab-q" data-rotate>{qs}</div>
     <p class="ab-answer">Нет, это нормально</p>
-    <p class="ab-lead">Так мы отвечаем родителям с 2016 года. НЭН — медиа о том, как растить детей и не потерять при этом себя: от первой мысли «а не завести ли нам ребенка?» до подросткового бунта. Пишем без занудства и осуждения, сверяем советы с врачами и психологами и шутим так, как шутят люди, которые давно не высыпаются.</p>
+    <p class="ab-lead">Так мы отвечаем с 2016 года. НЭН, легендарному медиа для родителей, уже десять лет, и все это время мы пишем о том, как растить детей и не потерять при этом себя: от первой мысли «а не завести ли нам ребенка?» до подросткового бунта. Обходимся без занудства и осуждения, сверяем советы с врачами и психологами и шутим так, как шутят люди, которые давно не высыпаются.</p>
   </div>
-  <div class="ab-hero-pic"><img src="assets/img/mama-run.png" alt="Мама-опоссум бежит с карманными часами в руке, на ней едут трое детей"></div>
+  <div class="ab-hero-pic"><img src="assets/img/mama-run-hero.png" width="614" height="611" alt="Мама-опоссум бежит с карманными часами в руке, на ней едут трое детей"></div>
 </section>
 
 <section class="wrap ab-nums">
@@ -1147,7 +1152,12 @@ def build_about():
   </div>
 </section>
 
-<section class="ab-logos" aria-hidden="true"><div class="wrap">{band}</div></section>
+<section class="ab-logos">
+  <div class="wrap">
+    <h2 class="caps">Десять лет и шесть логотипов</h2>
+    <ul class="ab-logos-row">{band}</ul>
+  </div>
+</section>
 
 <section class="wrap ab-sec">
   <h2 class="caps ab-label">НЭН — 10 лет</h2>
@@ -1172,26 +1182,15 @@ def build_about():
 </section>
 
 <section class="wrap ab-sec">
-  <h2 class="caps ab-label">Проекты НЭН</h2>
+  <h2 class="caps ab-label">Школа, клуб и не только</h2>
   <div class="ab-body">
     <p class="ab-display">Одними текстами дело не обошлось</p>
     <ul class="ab-list">{lst}</ul>
-  </div>
-</section>
-
-<section class="wrap ab-sec">
-  <h2 class="caps ab-label">Редакция</h2>
-  <div class="ab-body">
-    <p class="ab-display">Кто все это пишет</p>
-    <div class="prose">
-      <p>НЭН делает команда под руководством издателя и главного редактора <a href="avtor.html">Анастасии Хачатуровой</a>. Не ошибиться нам помогают {n_exp} {plural(n_exp, ['эксперт', 'эксперта', 'экспертов'])}: врачи, психологи, юристы и педагоги.</p>
-    </div>
-    <p class="ab-links"><a class="link" href="eksperty.html">Эксперты</a><a class="link" href="https://n-e-n.ru/reklama/"{EXT}>Реклама</a><a class="link" href="https://n-e-n.ru/recruiting/"{EXT}>Работа в НЭН</a><a class="link" href="https://n-e-n.ru/contacts/"{EXT}>Контакты</a></p>
     <div class="ab-bye"><span class="tail"></span><p>Мечтаем встретить вместе с вами наше совершеннолетие, пережить все кризисы и увидеть внуков.</p><p class="ab-sign" aria-label="Ваш НЭН">Ваш {LOGO}</p></div>
   </div>
 </section>
 </div>"""
-    desc = 'НЭН («Нет, это нормально») — медиа для родителей с 2016 года. Кто мы, о чем пишем, сколько нас читают и что у нас есть кроме текстов.'
+    desc = 'НЭН («Нет, это нормально») — легендарное медиа для родителей, нам десять лет. О чем мы пишем, сколько нас читают и что у нас есть кроме текстов.'
     page('o-nas.html', 'О нас', body, cls='page-about', head=f'<meta name="description" content="{E(desc)}">\n')
 
 
